@@ -44,6 +44,9 @@ export class AuthenticationService {
 
     // 2. Réinitialiser les données utilisateur
     this.dataService.setUser(null);
+    this.dataService.setUserRoles([]);
+    this.dataService.setClient(null);
+    this.dataService.setProprietaire(null);
     this.dataService.setAuthStatus(false);
     this.dataService.setIsUpdateProcess(false);
 

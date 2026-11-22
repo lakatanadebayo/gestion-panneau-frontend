@@ -9,9 +9,8 @@ import {HighestRoleService} from "../../service/highest-role/highest-role.servic
 import {DataService} from "../../service/data/data.service";
 import {PanneauService} from "../../service/panneau/panneau.service";
 import {ProprietaireService} from "../../service/proprietaire/proprietaire.service";
-import {Subject, takeUntil} from "rxjs";
+import {finalize, Subject, takeUntil} from "rxjs";
 import {PanneauDto} from "../../entity/PanneauDto";
-import {DisableService} from "../../service/disable/disable.service";
 import {NavigationService} from "../../service/navigation/navigation.service";
 
 @Component({
@@ -50,7 +49,7 @@ export class PanneauComponent {
 
   constructor(private formBuilder: FormBuilder, private panneauService: PanneauService, private proprietaireService: ProprietaireService,
               public hasRoleService: HasRoleService, private highestRoleService: HighestRoleService, private dataService: DataService,
-              private disableService: DisableService, private navigationService: NavigationService, private toastrService: ToastrService) { }
+              private navigationService: NavigationService, private toastrService: ToastrService) { }
 
   ngOnInit(): void {
     this.getPanneaux()
@@ -150,18 +149,24 @@ export class PanneauComponent {
     this.navigationService.getIdPanneauFromRequestParam
   }
 
-  desactiver(id: any, panneau: any) {
-    this.disableService.disableObject(id, panneau, this.panneauService.update.bind(this.panneauService))
-      .subscribe({
-        next: (updated) => {
-          this.toastrService.success("Panneau désactivé avec succès !");
-          this.getPanneaux();
-        },
-        error: (err) => {
-          this.toastrService.error("Erreur lors de la désactivation");
-          console.error(err);
-        }
-      });
+  desactiverPanneau(idPanneau: any) {
+    this.panneauService.activerOuDesactiverPanneau(idPanneau).pipe(
+      finalize(() => this.getPanneaux())
+    ).subscribe({
+      next: panneau => {
+        const message = panneau.isDeleted === true
+          ? 'Panneau activé avec succès !'
+          : 'Panneau désactivé avec succès !';
+
+        this.toastrService.success(message);
+      },
+      error: error => {
+        console.error(error);
+        this.toastrService.error(
+          "Une erreur est survenue lors de l'activation ou de la désactivation du panneau."
+        );
+      }
+    });
   }
 
   submitPanneauForm(){

@@ -1,3 +1,39 @@
 .marge-haut {
   margin-top: 100px;
 }
+
+
+.action-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  transition: all 0.2s ease-in-out;
+}
+
+.action-btn:hover {
+  transform: translateY(-2px);
+}
+
+.table th {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #495057;
+  white-space: nowrap;
+  padding: 14px 12px;
+}
+
+.table td {
+  font-size: 0.9rem;
+  padding: 12px;
+}
+
+.table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.card {
+  overflow: hidden;
+}

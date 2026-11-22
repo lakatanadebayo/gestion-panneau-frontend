@@ -1,6 +1,78 @@
-<div class="container notification-marge-haut">
+<!--<div class="container notification-marge-haut">
   <div class="marge-bas text-danger text-center">
     <h1>Oups 404 ! Resource not found</h1><br/>
     <button type="button" (click)="accueil()" class="btn btn-outline-danger ms-3">accueil</button>
   </div>
+</div>-->
+
+
+<div class="container notification-marge-haut">
+
+  <div class="row justify-content-center align-items-center min-vh-75">
+
+    <div class="col-12 col-md-10 col-lg-8">
+
+      <div class="card shadow-lg border-0 rounded-4 text-center">
+
+        <div class="card-body p-4 p-md-5">
+
+          <!-- Icône -->
+          <div class="mb-4">
+            <i class="fa fa-exclamation-triangle text-warning error-icon"></i>
+          </div>
+
+          <!-- Code erreur -->
+          <h1 class="display-1 fw-bold text-success mb-0">
+            404
+          </h1>
+
+          <h2 class="fw-semibold text-dark mt-2">
+            Oups ! Page introuvable
+          </h2>
+
+          <!-- Description -->
+          <p class="text-muted mt-3 mb-4">
+            La page que vous recherchez n'existe pas, a été déplacée
+            ou n'est temporairement pas disponible.
+          </p>
+
+          <hr class="my-4">
+
+          <!-- Actions -->
+          <div class="d-flex flex-column flex-sm-row
+                      justify-content-center gap-3">
+
+            <button type="button"
+                    class="btn btn-success px-4 py-2"
+                    (click)="accueil()">
+
+              <i class="fa fa-home me-2"></i>
+              Retour à l'accueil
+
+            </button>
+
+            <!--<button type="button"
+                    class="btn btn-outline-secondary px-4 py-2"
+                    (click)="retour()">
+
+              <i class="fa fa-arrow-left me-2"></i>
+              Page précédente
+
+            </button>-->
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Pied de page -->
+      <p class="text-center text-muted small mt-4">
+        Gestion des panneaux publicitaires
+      </p>
+
+    </div>
+
+  </div>
+
 </div>

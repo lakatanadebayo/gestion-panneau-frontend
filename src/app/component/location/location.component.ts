@@ -28,6 +28,7 @@ export class LocationComponent {
   localAuthStatus: boolean = false
   localUserRoles: Role[] = []
   localUserRolesString: string[] = []
+  localClient: Client | null
   userRole: string | null = null
   user: User
   users: User[]
@@ -50,6 +51,7 @@ export class LocationComponent {
     this.getPanneaux()
     this.initLocationForm()
     this.getUserRolesFromDataService()
+    this.getClientFromDataService()
   }
 
   getClients(){
@@ -58,6 +60,12 @@ export class LocationComponent {
         this.clients = clientFromApi
       },
       error:error => console.log(error)
+    })
+  }
+
+  getClientFromDataService(): void {
+    this.dataService.client$.subscribe(client => {
+      this.localClient = client
     })
   }
 
@@ -83,24 +91,26 @@ export class LocationComponent {
 
   save(): void {
 
-    const locationFormValues = this.locationForm.value;
+    if(this.localClient != null) {
+      const locationFormValues = this.locationForm.value;
 
-    const locationPanneauDtos: LocationPanneauDto[] = locationFormValues.locationPanneaux.map((item: any) => new LocationPanneauDto(null, null, item.idPanneau, item.dateDebut, item.dateFin, item.montantLigne));
+      const locationPanneauDtos: LocationPanneauDto[] = locationFormValues.locationPanneaux.map((item: any) => new LocationPanneauDto(null, null, item.idPanneau, item.dateDebut, item.dateFin, item.montantLigne));
 
-    const locationObject = new LocationDto(null, locationFormValues.dateLocation, locationFormValues.idClient, locationFormValues.montantLocation, locationPanneauDtos);
+      const locationObject = new LocationDto(null, locationFormValues.dateLocation, locationFormValues.idClient, locationFormValues.montantLocation, locationPanneauDtos);
 
-    this.locationService.save(locationObject).subscribe({
-      next: () => {
-        this.toastrService.success('Location enregistrée avec succès !');
-        this.initLocationForm();
-        this.getClients();
-        this.getPanneaux();
-      },
-      error: error => {
-        this.toastrService.error("Une erreur est survenue au cours de l'enregistrement de la location");
-        console.log(error);
-      }
-    });
+      this.locationService.save(locationObject).subscribe({
+        next: () => {
+          this.toastrService.success('Location enregistrée avec succès !');
+          this.initLocationForm();
+          this.getClients();
+          this.getPanneaux();
+        },
+        error: error => {
+          this.toastrService.error("Une erreur est survenue au cours de l'enregistrement de la location");
+          console.log(error);
+        }
+      });
+    }
   }
 
   submitLocationForm(): void {
@@ -131,6 +141,10 @@ export class LocationComponent {
       this.localUserRolesString = userRoles.map(role => role.libelle)
       this.userRole = this.highestRoleService.getHighestRole(this.localUserRolesString)
     })
+  }
+
+  isCompteClient(){
+    return this.localClient == null ? true : false
   }
 
   /**
@@ -205,6 +219,14 @@ export class LocationComponent {
       },
       0
     );
+  }
+
+  resetLocationForm(): void {
+    this.locationForm.reset();
+
+    this.locationPanneaux.clear();
+
+    this.addLocationPanneau();
   }
 
 }

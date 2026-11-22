@@ -3,6 +3,7 @@ import {Global} from "../../../global";
 import {HttpClient} from "@angular/common/http";
 import {Observable} from "rxjs";
 import {PanneauDto} from "../../entity/PanneauDto";
+import {Panneau} from "../../entity/Panneau";
 
 @Injectable({
   providedIn: 'root'
@@ -19,6 +20,10 @@ export class PanneauService {
 
   update(id: any, panneauDto: PanneauDto): Observable<any> {
     return this.httpClient.put(this.baseUrl+"/panneau/update/"+id, panneauDto)
+  }
+
+  activerOuDesactiverPanneau(id: any): Observable<Panneau> {
+    return this.httpClient.patch<Panneau>(`${this.baseUrl}/panneau/enableordisable/${id}`, null);
   }
 
   getAll(): Observable<any> {

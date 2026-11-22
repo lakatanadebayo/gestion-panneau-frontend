@@ -140,10 +140,36 @@
           </ul>
         </li>
 
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/app/client/location">
+        <!-- Sous-menu Panneau -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle"
+             href="#"
+             id="locationDropdown"
+             role="button"
+             data-bs-toggle="dropdown"
+             aria-expanded="false">
             Location
           </a>
+
+          <ul class="dropdown-menu" aria-labelledby="locationDropdown">
+
+            <li>
+              <a class="dropdown-item"
+                 routerLink="#">
+                <i class="fa fa-list me-2"></i>
+                Liste des locations
+              </a>
+            </li>
+
+            <li>
+              <a class="dropdown-item"
+                 routerLink="/app/client/location">
+                <i class="fa fa-user-plus me-2"></i>
+                Nouvelle location
+              </a>
+            </li>
+
+          </ul>
         </li>
 
       </ul>

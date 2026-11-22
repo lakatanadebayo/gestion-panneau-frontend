@@ -12,6 +12,7 @@ import {Client} from "../../entity/Client";
 import {Proprietaire} from "../../entity/Proprietaire";
 import {catchError, forkJoin, of, switchMap, tap, throwError} from "rxjs";
 import {UserId} from "../../entity/UserId";
+import {Role} from "../../entity/Role";
 
 @Component({
   selector: 'app-authentication',
@@ -48,75 +49,6 @@ export class AuthenticationComponent implements OnInit {
     this.login()
   }
 
-  /*login(): void {
-
-    if (this.authenticationForm.invalid) {
-      this.authenticationForm.markAllAsTouched();
-      return;
-    }
-
-    const { username, password } = this.authenticationForm.getRawValue();
-
-    const loginRequest = new LoginRequest(username.trim(), password);
-
-    this.authenticationService.login(loginRequest).pipe(
-
-      // Récupération du token
-      tap(response => {
-        localStorage.setItem('token', response.token);
-      }),
-
-      // Récupération des informations utilisateur
-      switchMap(() => this.userService.login(loginRequest)),
-
-      // Vérification de l'utilisateur
-      switchMap(user => {
-
-        if (!user?.id) {
-          return throwError(() => new Error('Utilisateur introuvable.'));
-        }
-
-        this.user = user;
-        this.dataService.setUser(user);
-
-        const userId = new UserId(user.id);
-
-        // Récupération simultanée du client et du propriétaire
-        return forkJoin({
-          client: this.clientService.getByUserId(userId),
-          proprietaire: this.proprietaireService.getByUserId(userId)
-        });
-      })
-
-    ).subscribe({
-
-      next: ({ client, proprietaire }) => {
-
-        this.client = client;
-        this.proprietaire = proprietaire;
-
-        this.dataService.setClient(client);
-        this.dataService.setProprietaire(proprietaire);
-
-        this.dataService.setAuthStatus(true);
-
-        this.home();
-      },
-
-      error: error => {
-
-        console.error('Erreur authentification :', error);
-
-        this.handleAuthFailure(
-          error.error?.message ||
-          error.message ||
-          'Échec de connexion.'
-        );
-      }
-
-    });
-  }*/
-
   login(): void {
 
     if (this.authenticationForm.invalid) {
@@ -147,6 +79,7 @@ export class AuthenticationComponent implements OnInit {
 
         this.user = user;
         this.dataService.setUser(user);
+        this.dataService.setUserRoles(user.roles);
 
         const userId = new UserId(user.id);
 
@@ -201,6 +134,7 @@ export class AuthenticationComponent implements OnInit {
     localStorage.removeItem('token');
     this.authenticationErrorMessage = message;
     this.dataService.setUser(null);
+    this.dataService.setUserRoles([]);
     this.dataService.setClient(null);
     this.dataService.setProprietaire(null);
     this.dataService.setAuthStatus(false);

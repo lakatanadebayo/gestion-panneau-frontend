@@ -1,155 +1,394 @@
-<div class="container">
 
-  <!-- FORMULAIRE LOCATION -->
-  <div class="mt-5">
-    <div class="card shadow-lg">
-      <div class="card-body">
+<div class="container py-4 py-lg-5">
 
-        <form [formGroup]="locationForm" (ngSubmit)="submitLocationForm()">
+  <!-- EN-TÊTE -->
+  <div class="page-header mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <div class="header-icon">
+        <i class="fa fa-file-contract"></i>
+      </div>
 
-          <div class="row g-3">
-
-            <!-- Montant total de la location -->
-            <div class="col-12 col-md-4">
-              <label class="form-label">Montant total de la location</label>
-
-              <div class="form-control bg-light fw-bold text-success">
-                {{ getMontantTotal() | number:'1.0-2' }} $
-              </div>
-            </div>
-
-            <!-- LISTE DES PANNEAUX DE LA LOCATION -->
-            <div formArrayName="locationPanneaux" class="mt-4">
-
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5>Panneaux à louer</h5>
-
-                <button
-                  type="button"
-                  class="btn btn-outline-primary"
-                  (click)="addLocationPanneau()">
-                  <i class="fa fa-plus"></i> Ajouter un panneau
-                </button>
-              </div>
-
-              <div
-                *ngFor="let panneauForm of locationPanneaux.controls; let i = index"
-                [formGroupName]="i"
-                class="card mb-3">
-
-                <div class="card-header d-flex justify-content-between align-items-center">
-                  <strong>Panneau {{ i + 1 }}</strong>
-
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-danger"
-                    (click)="removeLocationPanneau(i)">
-                    <i class="fa fa-trash"></i> Retirer
-                  </button>
-                </div>
-
-                <div class="card-body">
-                  <div class="row g-3">
-
-                    <!-- Panneau -->
-                    <div class="col-12 col-md-6">
-                      <label class="form-label">Panneau *</label>
-
-                      <select
-                        class="form-select"
-                        formControlName="idPanneau"
-                        [class.is-invalid]="isLocationPanneauInvalid(i, 'idPanneau')">
-
-                        <option value="">Sélectionner un panneau</option>
-
-                        <option *ngFor="let p of panneaux" [ngValue]="p.id">
-                          {{ p.adresse }}
-                        </option>
-
-                      </select>
-
-                      <small class="text-danger"
-                             *ngIf="hasLocationPanneauError(i, 'idPanneau', 'required')">
-                        Le panneau est obligatoire.
-                      </small>
-                    </div>
-
-                    <!-- Date début -->
-                    <div class="col-12 col-md-6">
-                      <label class="form-label">Date début location *</label>
-
-                      <input
-                        type="date"
-                        class="form-control"
-                        formControlName="dateDebut"
-                        [class.is-invalid]="isLocationPanneauInvalid(i, 'dateDebut')">
-
-                      <small class="text-danger"
-                             *ngIf="hasLocationPanneauError(i, 'dateDebut', 'required')">
-                        La date de début est obligatoire.
-                      </small>
-                    </div>
-
-                    <!-- Date fin -->
-                    <div class="col-12 col-md-6">
-                      <label class="form-label">Date fin location *</label>
-
-                      <input
-                        type="date"
-                        class="form-control"
-                        formControlName="dateFin"
-                        [class.is-invalid]="isLocationPanneauInvalid(i, 'dateFin')">
-
-                      <small class="text-danger"
-                             *ngIf="hasLocationPanneauError(i, 'dateFin', 'required')">
-                        La date de fin est obligatoire.
-                      </small>
-                    </div>
-
-                    <!-- Montant ligne -->
-                    <div class="col-12 col-md-6">
-                      <label class="form-label">Montant ligne *</label>
-
-                      <input
-                        type="number"
-                        class="form-control"
-                        formControlName="montantLigne"
-                        [class.is-invalid]="isLocationPanneauInvalid(i, 'montantLigne')">
-
-                      <small class="text-danger"
-                             *ngIf="hasLocationPanneauError(i, 'montantLigne', 'required')">
-                        Le montant de la ligne est obligatoire.
-                      </small>
-                    </div>
-
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="text-danger mt-3"><small>Les champs avec * sont obligatoires.</small></div>
-
-          <div class="d-flex gap-2 justify-content-end mt-3">
-
-            <button type="button"
-                    class="btn btn-outline-secondary"
-                    (click)="home()">
-              <i class="fa fa-home me-1"></i>
-              Accueil
-            </button>
-
-            <button type="submit"
-                    class="btn btn-success px-4"
-                    [disabled]="locationForm.invalid">
-              <i class="fa fa-save me-1"></i>
-              Enregistrer
-            </button>
-
-          </div>
-
-        </form>
+      <div>
+        <h4 class="fw-bold mb-1">Gestion des locations</h4>
+        <p class="text-muted mb-0">
+          Enregistrez une location et gérez les panneaux publicitaires associés.
+        </p>
       </div>
     </div>
   </div>
+
+  <!-- COMPTE CLIENT NON ASSOCIÉ -->
+  <div class="alert alert-warning d-flex align-items-start gap-3 shadow-sm"
+       *ngIf="isCompteClient()">
+
+    <i class="fa fa-exclamation-triangle fs-4 mt-1"></i>
+
+    <div>
+      <h6 class="fw-bold mb-1">Compte client non associé</h6>
+      <p class="mb-0">
+        Votre compte utilisateur ne dispose pas encore d'un compte client
+        associé. Veuillez contacter l'administrateur.
+      </p>
+    </div>
+  </div>
+
+  <!-- FORMULAIRE -->
+  <div class="card form-card shadow-sm"
+       *ngIf="!isCompteClient()">
+
+    <div class="card-header bg-white py-3">
+      <div class="d-flex align-items-center gap-2">
+        <i class="fa fa-info-circle text-primary"></i>
+        <span class="fw-semibold">Informations de la location</span>
+      </div>
+    </div>
+
+    <div class="card-body p-3 p-md-4">
+
+      <form [formGroup]="locationForm"
+            (ngSubmit)="submitLocationForm()">
+
+        <!-- RÉCAPITULATIF -->
+        <div class="section-title mb-3">
+          <i class="fa fa-calculator me-2"></i>
+          Récapitulatif de la location
+        </div>
+
+        <div class="row g-3">
+
+          <div class="col-12 col-md-6 col-lg-4">
+
+            <div class="total-amount p-3 rounded-3 h-100">
+
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <div class="amount-icon">
+                  <i class="fa fa-money-bill-wave"></i>
+                </div>
+
+                <span class="text-muted fw-semibold">
+                  Montant total
+                </span>
+              </div>
+
+              <div class="d-flex align-items-baseline gap-2">
+                <h3 class="fw-bold text-success mb-0">
+                  {{ getMontantTotal() | number:'1.0-2' }}
+                </h3>
+                <span class="fw-semibold text-muted">$</span>
+              </div>
+
+              <small class="text-muted">
+                Montant calculé automatiquement
+              </small>
+
+            </div>
+
+          </div>
+
+          <div class="col-12 col-md-6 col-lg-4">
+
+            <div class="total-amount p-3 rounded-3 h-100">
+
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <div class="amount-icon">
+                  <i class="fa fa-map-marker-alt"></i>
+                </div>
+
+                <span class="text-muted fw-semibold">
+                  Panneaux sélectionnés
+                </span>
+              </div>
+
+              <h3 class="fw-bold text-primary mb-0">
+                {{ locationPanneaux.length }}
+              </h3>
+
+              <small class="text-muted">
+                Panneau(x) dans cette location
+              </small>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <hr class="my-4">
+
+        <!-- PANNEAUX À LOUER -->
+        <div formArrayName="locationPanneaux">
+
+          <div class="section-title mb-3">
+            <i class="fa fa-map-marker-alt me-2"></i>
+            Panneaux à louer
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-between
+                      align-items-center mb-4">
+
+            <p class="text-muted mb-0">
+              Ajoutez un ou plusieurs panneaux à cette location.
+            </p>
+
+            <button type="button"
+                    class="btn btn-outline-primary mt-2 mt-md-0"
+                    (click)="addLocationPanneau()">
+
+              <i class="fa fa-plus me-2"></i>
+              Ajouter un panneau
+
+            </button>
+
+          </div>
+
+          <!-- CARTE PANNEAU -->
+          <div *ngFor="let panneauForm of locationPanneaux.controls; let i = index"
+               [formGroupName]="i"
+               class="location-item mb-4">
+
+            <!-- EN-TÊTE -->
+            <div class="location-item-header">
+
+              <div class="d-flex align-items-center gap-3">
+
+                <div class="location-icon">
+                  <i class="fa fa-map-marker-alt"></i>
+                </div>
+
+                <div>
+                  <h6 class="fw-bold mb-0">
+                    Panneau {{ i + 1 }}
+                  </h6>
+                  <small class="text-muted">
+                    Informations de réservation
+                  </small>
+                </div>
+
+              </div>
+
+              <button type="button"
+                      class="btn btn-outline-danger btn-sm"
+                      title="Retirer ce panneau"
+                      (click)="removeLocationPanneau(i)">
+
+                <i class="fa fa-trash me-1"></i>
+                <span class="d-none d-sm-inline">Retirer</span>
+
+              </button>
+
+            </div>
+
+            <!-- CONTENU -->
+            <div class="p-3 p-md-4">
+
+              <div class="row g-4">
+
+                <!-- PANNEAU -->
+                <div class="col-12 col-md-6">
+
+                  <label class="form-label">
+                    Panneau <span class="text-danger">*</span>
+                  </label>
+
+                  <div class="input-group">
+
+                    <span class="input-group-text">
+                      <i class="fa fa-map-marker-alt"></i>
+                    </span>
+
+                    <select class="form-select"
+                            formControlName="idPanneau"
+                            [class.is-invalid]="isLocationPanneauInvalid(i, 'idPanneau')">
+
+                      <option value="">
+                        Sélectionner un panneau
+                      </option>
+
+                      <option *ngFor="let p of panneaux"
+                              [ngValue]="p.id">
+                        {{ p.adresse }}
+                      </option>
+
+                    </select>
+
+                  </div>
+
+                  <small class="text-danger"
+                         *ngIf="hasLocationPanneauError(i, 'idPanneau', 'required')">
+                    <i class="fa fa-exclamation-circle me-1"></i>
+                    Le panneau est obligatoire.
+                  </small>
+
+                </div>
+
+                <!-- DATE DÉBUT -->
+                <div class="col-12 col-md-6">
+
+                  <label class="form-label">
+                    Date début location <span class="text-danger">*</span>
+                  </label>
+
+                  <div class="input-group">
+
+                    <span class="input-group-text">
+                      <i class="fa fa-calendar-alt"></i>
+                    </span>
+
+                    <input type="date"
+                           class="form-control"
+                           formControlName="dateDebut"
+                           [class.is-invalid]="isLocationPanneauInvalid(i, 'dateDebut')">
+
+                  </div>
+
+                  <small class="text-danger"
+                         *ngIf="hasLocationPanneauError(i, 'dateDebut', 'required')">
+                    <i class="fa fa-exclamation-circle me-1"></i>
+                    La date de début est obligatoire.
+                  </small>
+
+                </div>
+
+                <!-- DATE FIN -->
+                <div class="col-12 col-md-6">
+
+                  <label class="form-label">
+                    Date fin location <span class="text-danger">*</span>
+                  </label>
+
+                  <div class="input-group">
+
+                    <span class="input-group-text">
+                      <i class="fa fa-calendar-check"></i>
+                    </span>
+
+                    <input type="date"
+                           class="form-control"
+                           formControlName="dateFin"
+                           [class.is-invalid]="isLocationPanneauInvalid(i, 'dateFin')">
+
+                  </div>
+
+                  <small class="text-danger"
+                         *ngIf="hasLocationPanneauError(i, 'dateFin', 'required')">
+                    <i class="fa fa-exclamation-circle me-1"></i>
+                    La date de fin est obligatoire.
+                  </small>
+
+                </div>
+
+                <!-- MONTANT -->
+                <div class="col-12 col-md-6">
+
+                  <label class="form-label">
+                    Montant ligne <span class="text-danger">*</span>
+                  </label>
+
+                  <div class="input-group">
+
+                    <span class="input-group-text">
+                      <i class="fa fa-dollar-sign"></i>
+                    </span>
+
+                    <input type="number"
+                           class="form-control"
+                           formControlName="montantLigne"
+                           min="0"
+                           step="0.01"
+                           placeholder="Ex. : 250.00"
+                           [class.is-invalid]="isLocationPanneauInvalid(i, 'montantLigne')">
+
+                    <span class="input-group-text">$</span>
+
+                  </div>
+
+                  <small class="text-danger"
+                         *ngIf="hasLocationPanneauError(i, 'montantLigne', 'required')">
+                    <i class="fa fa-exclamation-circle me-1"></i>
+                    Le montant de la ligne est obligatoire.
+                  </small>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- AUCUN PANNEAU -->
+          <div *ngIf="locationPanneaux.length === 0"
+               class="empty-state text-center py-5 rounded-3">
+
+            <div class="empty-icon mb-3">
+              <i class="fa fa-map-marker-alt"></i>
+            </div>
+
+            <h6 class="fw-bold mb-2">
+              Aucun panneau ajouté
+            </h6>
+
+            <p class="text-muted mb-3">
+              Commencez par ajouter un panneau à cette location.
+            </p>
+
+            <button type="button"
+                    class="btn btn-outline-primary"
+                    (click)="addLocationPanneau()">
+
+              <i class="fa fa-plus me-2"></i>
+              Ajouter un panneau
+
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- NOTE -->
+        <div class="text-muted mt-3">
+          <small>
+            <i class="fa fa-info-circle me-1"></i>
+            Les champs marqués d'un astérisque (*) sont obligatoires.
+          </small>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="form-actions d-flex flex-wrap justify-content-end gap-2 mt-4">
+
+          <button type="button"
+                  class="btn btn-outline-secondary px-4"
+                  (click)="home()">
+
+            <i class="fa fa-home me-2"></i>
+            Accueil
+
+          </button>
+
+          <button type="button"
+                  class="btn btn-light border px-4"
+                  (click)="resetLocationForm()">
+
+            <i class="fa fa-refresh me-2"></i>
+            Réinitialiser
+
+          </button>
+
+          <button type="submit"
+                  class="btn btn-primary px-4"
+                  [disabled]="locationForm.invalid || locationPanneaux.length === 0">
+
+            <i class="fa fa-save me-2"></i>
+            Enregistrer la location
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
 </div>

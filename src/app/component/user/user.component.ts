@@ -5,14 +5,13 @@ import {frenchPhoneValidator} from "../../validator/french-phone-validator";
 import {isoDateFormatValidator} from "../../validator/date-format-validator";
 import {User} from "../../entity/User";
 import {Role} from "../../entity/Role";
-import {Subject, takeUntil} from "rxjs";
+import {finalize, Subject, takeUntil} from "rxjs";
 import {ActivatedRoute, Router} from "@angular/router";
 import {DataService} from "../../service/data/data.service";
 import {ToastrService} from "ngx-toastr";
 import {UserService} from "../../service/user/user.service";
 import {HasRoleService} from "../../service/has-role/has-role.service";
 import {HighestRoleService} from "../../service/highest-role/highest-role.service";
-import {DisableService} from "../../service/disable/disable.service";
 import {passwordMatchingValidator} from "../../validator/password-matcher.validator";
 import {Pays} from "../../entity/Pays";
 import {PaysService} from "../../service/pays/pays.service";
@@ -54,14 +53,13 @@ export class UserComponent {
 
   constructor(private formBuilder: FormBuilder, private userService: UserService, private toastrService: ToastrService,
               public hasRoleService: HasRoleService, private highestRoleService: HighestRoleService, private dataService: DataService,
-              private paysService: PaysService, private router: Router, private activatedRoute: ActivatedRoute,
-              private disableService: DisableService) { }
+              private paysService: PaysService, private router: Router, private activatedRoute: ActivatedRoute) { }
 
   ngOnInit(): void {
     this.getIsUpdateProcessFromDataService()
     this.getAllUser()
-    this.initUserForm()
     this.getUserRolesFromDataService()
+    this.initUserForm()
   }
 
   getAllPays(){
@@ -170,59 +168,44 @@ export class UserComponent {
     })
   }
 
-  changerStatutUtilisateur(idUser: number, statut: 'Active' | 'Inactive') {
-    this.userService.getById(idUser).subscribe({
-      next: userFromApi => {
-        const userObject = new UserDto(
-          idUser,
-          userFromApi.titre,
-          userFromApi.nom,
-          userFromApi.prenom,
-          userFromApi.dateNaissance,
-          userFromApi.adresse,
-          userFromApi.pays.id,
-          userFromApi.ville,
-          userFromApi.codePostal,
-          userFromApi.email,
-          userFromApi.telephone,
-          userFromApi.username,
-          userFromApi.password,
-          userFromApi.photo,
-          statut,
-          userFromApi.roles,
-          userFromApi.isDeleted
-        );
+  changerStatutUtilisateur(idUser: any): void {
+    this.userService.changerEtatUtilisateur(idUser).pipe(
+      finalize(() => this.getAllUser())
+    ).subscribe({
+      next: user => {
+        const message = user.state === 'Active'
+          ? 'Utilisateur activé avec succès !'
+          : 'Utilisateur désactivé avec succès !';
 
-        this.userService.update(idUser, userObject).subscribe({
-          next: () => {
-            const action = statut === 'Active' ? 'activé' : 'désactivé';
-            this.toastrService.success(`Utilisateur ${action} avec succès !`);
-            this.getAllUser();
-          },
-          error: error => {
-            console.error(error);
-            const action = statut === 'Active' ? 'l\'activation' : 'la désactivation';
-            this.toastrService.error(`Une erreur est survenue au cours de ${action} de l'utilisateur`);
-            this.getAllUser();
-          }
-        });
+        this.toastrService.success(message);
       },
-      error: error => console.error('Erreur lors de la récupération de l\'utilisateur :', error)
+      error: error => {
+        console.error(error);
+        this.toastrService.error(
+          "Une erreur est survenue lors du changement de statut de l'utilisateur."
+        );
+      }
     });
   }
 
-  desactiverUser(idUser: any, user: any) {
-    this.disableService.disableObject(idUser, user, this.userService.update.bind(this.userService))
-      .subscribe({
-        next: (updated) => {
-          this.toastrService.success("Utilisateur désactivé avec succès !");
-          this.getAllUser();
-        },
-        error: (err) => {
-          this.toastrService.error("Erreur lors de la désactivation");
-          console.error(err);
-        }
-      });
+  desactiverUser(idUser: any) {
+    this.userService.activerOuDesactiverUtilisateur(idUser).pipe(
+      finalize(() => this.getAllUser())
+    ).subscribe({
+      next: user => {
+        const message = user.isDeleted === true
+          ? 'Utilisateur activé avec succès !'
+          : 'Utilisateur désactivé avec succès !';
+
+        this.toastrService.success(message);
+      },
+      error: error => {
+        console.error(error);
+        this.toastrService.error(
+          "Une erreur est survenue lors de l'activation ou de la désactivation de l'utilisateur."
+        );
+      }
+    });
   }
 
   home() {

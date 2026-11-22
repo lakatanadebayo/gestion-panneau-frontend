@@ -5,6 +5,7 @@ import {Observable} from "rxjs";
 import {LoginRequest} from "../../entity/LoginRequest";
 import {FindByUsername} from "../../entity/FindByUsername";
 import {UserDto} from "../../entity/UserDto";
+import {User} from "../../entity/User";
 
 @Injectable({
   providedIn: 'root'
@@ -21,6 +22,14 @@ export class UserService {
 
   update(id: any, user: UserDto): Observable<any> {
     return this.httpClient.put(this.baseUrl+"/user/update/"+id, user)
+  }
+
+  changerEtatUtilisateur(id: any): Observable<User> {
+    return this.httpClient.patch<User>(`${this.baseUrl}/user/update/${id}`, null);
+  }
+
+  activerOuDesactiverUtilisateur(id: any): Observable<User> {
+    return this.httpClient.patch<User>(`${this.baseUrl}/user/enableordisable/${id}`, null);
   }
 
   getAll(): Observable<any> {

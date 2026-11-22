@@ -4,6 +4,7 @@ import {HttpClient} from "@angular/common/http";
 import {Proprietaire} from "../../entity/Proprietaire";
 import {Observable} from "rxjs";
 import {UserId} from "../../entity/UserId";
+import {Panneau} from "../../entity/Panneau";
 
 @Injectable({
   providedIn: 'root'
@@ -20,6 +21,14 @@ export class ProprietaireService {
 
   update(id: any, proprietaire: Proprietaire): Observable<any> {
     return this.httpClient.put(this.baseUrl+"/proprietaire/update/"+id, proprietaire)
+  }
+
+  changerEtatProprietaire(id: any): Observable<Proprietaire> {
+    return this.httpClient.patch<Proprietaire>(`${this.baseUrl}/proprietaire/update/${id}`, null);
+  }
+
+  activerOuDesactiverProprietaire(id: any): Observable<Proprietaire> {
+    return this.httpClient.patch<Proprietaire>(`${this.baseUrl}/proprietaire/enableordisable/${id}`, null);
   }
 
   getAll(): Observable<any> {

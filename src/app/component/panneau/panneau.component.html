@@ -1,50 +1,142 @@
-<div class="container">
+<div class="container py-4">
 
-  <!-- RECHERCHE -->
-  <div class="mt-5">
-    <div class="mb-3 col-12 col-md-6 col-lg-4">
-      <input type="text" class="form-control"
-             placeholder="Rechercher un panneau..."
-             [(ngModel)]="searchTerm">
+  <!-- EN-TÊTE -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold text-dark mb-1">
+        <i class="fa fa-map-marker-alt text-primary me-2"></i>
+        Gestion des panneaux publicitaires
+      </h3>
+      <p class="text-muted mb-0">
+        Consultez, recherchez et gérez les panneaux publicitaires enregistrés.
+      </p>
+    </div>
+
+    <div class="mt-3 mt-md-0">
+      <span class="badge bg-primary-subtle text-primary fs-6 px-3 py-2">
+        <i class="fa fa-map-marker-alt me-1"></i>
+        {{ panneaux?.length || 0 }} panneau(x)
+      </span>
+    </div>
+  </div>
+
+  <!-- CARTE PRINCIPALE -->
+  <div class="card border-0 shadow-sm rounded-3">
+
+    <!-- BARRE DE RECHERCHE -->
+    <div class="card-header bg-white border-0 p-3 p-md-4">
+      <div class="row align-items-center g-3">
+
+        <div class="col-12 col-md-6 col-lg-5">
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0">
+              <i class="fa fa-search text-muted"></i>
+            </span>
+
+            <input type="text"
+                   class="form-control bg-light border-start-0"
+                   placeholder="Rechercher par adresse, ville, pays, propriétaire..."
+                   [(ngModel)]="searchTerm">
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6 text-md-end">
+          <span class="text-muted small">
+            <i class="fa fa-info-circle me-1"></i>
+            Cliquez sur le nom du propriétaire pour trier les panneaux.
+          </span>
+        </div>
+
+      </div>
     </div>
 
     <!-- TABLEAU -->
-    <div class="table-responsive shadow-lg p-3 rounded-2">
-      <table class="table table-bordered table-striped align-middle">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
 
-        <thead>
+        <thead class="table-light">
         <tr>
-          <th>N°</th>
+          <th class="text-center">N°</th>
           <th>Adresse</th>
           <th>Ville</th>
           <th>Pays</th>
-          <th (click)="sortBy('nom')" role="button">Propriétaire</th>
-          <th>Actions</th>
+
+          <th (click)="sortBy('nom')" role="button">
+            Propriétaire
+            <i class="fa fa-sort text-muted ms-1"></i>
+          </th>
+
+          <th class="text-center">Actions</th>
         </tr>
         </thead>
 
         <tbody>
+
         <tr *ngFor="let p of panneaux | userFilter:searchTerm |
           paginate: { itemsPerPage: pageSize, currentPage: page, totalItems: count }">
 
-          <td>{{ p.idPanneau }}</td>
-          <td>{{ p.adresse }}</td>
-          <td>{{ p.ville }}</td>
-          <td>{{ p.pays.nom }}</td>
-          <td>{{ p.proprietaire.user.nom }} {{ p.proprietaire.user.prenom }}</td>
+          <!-- NUMÉRO -->
+          <td class="text-center text-muted">
+            {{ p.idPanneau }}
+          </td>
 
+          <!-- ADRESSE -->
           <td>
-            <div class="d-flex gap-2">
+            <div class="d-flex align-items-center">
+              <i class="fa fa-map-marker-alt text-primary me-2"></i>
+              <span class="fw-semibold text-dark">
+                {{ p.adresse }}
+              </span>
+            </div>
+          </td>
 
-              <button class="btn btn-primary btn-sm"
+          <!-- VILLE -->
+          <td>
+            {{ p.ville }}
+          </td>
+
+          <!-- PAYS -->
+          <td>
+            <span class="badge bg-light text-dark border">
+              <i class="fa fa-globe text-muted me-1"></i>
+              {{ p.pays?.nom }}
+            </span>
+          </td>
+
+          <!-- PROPRIÉTAIRE -->
+          <td>
+            <div class="d-flex align-items-center">
+              <div class="rounded-circle bg-primary-subtle text-primary
+                          d-flex align-items-center justify-content-center
+                          me-2"
+                   style="width: 35px; height: 35px; min-width: 35px;">
+                <i class="fa fa-user"></i>
+              </div>
+
+              <span class="fw-semibold text-dark">
+                {{ p.proprietaire?.user?.nom }}
+                {{ p.proprietaire?.user?.prenom }}
+              </span>
+            </div>
+          </td>
+
+          <!-- ACTIONS -->
+          <td>
+            <div class="d-flex align-items-center justify-content-center gap-2">
+
+              <button type="button"
+                      class="btn btn-outline-primary btn-sm action-btn"
+                      title="Modifier le panneau"
                       *ngIf="hasRoleService.hasAnyRole(['ADMIN'], userRole)"
                       (click)="update(p.id)">
-                <i class="fa fa-edit"></i>
+                <i class="fa fa-pencil"></i>
               </button>
 
-              <button class="btn btn-danger btn-sm"
-                      *ngIf="hasRoleService.hasAnyRole(['SUPER-ADMIN'], userRole)"
-                      (click)="desactiver(p.id, p)">
+              <button type="button"
+                      class="btn btn-outline-danger btn-sm action-btn"
+                      title="Désactiver le panneau"
+                      *ngIf="hasRoleService.hasAnyRole(['ADMIN'], userRole)"
+                      (click)="desactiverPanneau(p.id)">
                 <i class="fa fa-trash"></i>
               </button>
 
@@ -52,18 +144,46 @@
           </td>
 
         </tr>
+
+        <!-- AUCUN PANNEAU -->
+        <tr *ngIf="(panneaux | userFilter:searchTerm)?.length === 0">
+          <td colspan="6" class="text-center py-5">
+
+            <i class="fa fa-map-marker-alt fa-3x text-muted mb-3"></i>
+
+            <h6 class="fw-semibold text-dark">
+              Aucun panneau trouvé
+            </h6>
+
+            <p class="text-muted mb-0">
+              Essayez avec un autre terme de recherche.
+            </p>
+
+          </td>
+        </tr>
+
         </tbody>
       </table>
+    </div>
 
-      <div class="text-center mt-3">
+    <!-- PAGINATION -->
+    <div class="card-footer bg-white border-0 p-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center">
+
+        <small class="text-muted mb-2 mb-md-0">
+          Liste des panneaux publicitaires enregistrés
+        </small>
+
         <pagination-controls
           previousLabel="Précédent"
           nextLabel="Suivant"
           [responsive]="true"
           (pageChange)="handlePageChange($event)">
         </pagination-controls>
-      </div>
 
+      </div>
     </div>
+
   </div>
+
 </div>
