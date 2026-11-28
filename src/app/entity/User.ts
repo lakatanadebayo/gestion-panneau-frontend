@@ -1,4 +1,3 @@
-import {Role} from "./Role";
 import {Pays} from "./Pays";
 
 export class User {
@@ -18,7 +17,6 @@ export class User {
     public password: string,
     public photo: string,
     public state: string,
-    public roles: Role[],
     public dateCreation: string,
     public codeUtilisateurCreation: string,
     public dateModification: string,

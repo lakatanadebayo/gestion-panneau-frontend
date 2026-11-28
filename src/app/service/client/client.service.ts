@@ -4,7 +4,6 @@ import {HttpClient} from "@angular/common/http";
 import {Observable} from "rxjs";
 import {Client} from "../../entity/Client";
 import {UserId} from "../../entity/UserId";
-import {Proprietaire} from "../../entity/Proprietaire";
 
 @Injectable({
   providedIn: 'root'

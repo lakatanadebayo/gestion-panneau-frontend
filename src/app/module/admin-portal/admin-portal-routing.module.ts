@@ -8,6 +8,8 @@ import {authGuard} from "../../service/auth-guard/auth-guard.service";
   declarations: [],
   imports: [
     RouterModule.forChild([
+      { path: 'client-list', loadChildren: () => import('./client-list/client-list.module').then(m => m.ClientListModule)},
+      { path: 'proprietaire-list', loadChildren: () => import('./proprietaire-list/proprietaire-list.module').then(m => m.ProprietaireListModule)},
       { path: 'user', loadChildren: () => import('./user/user.module').then(m => m.UserModule), canActivate: [authGuard]},
       {path: '', component: AdminPortalComponent}
     ])

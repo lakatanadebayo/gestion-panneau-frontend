@@ -4,18 +4,17 @@ import {uniqueUsernameValidator} from "../../validator/unique-username-validator
 import {frenchPhoneValidator} from "../../validator/french-phone-validator";
 import {isoDateFormatValidator} from "../../validator/date-format-validator";
 import {User} from "../../entity/User";
-import {Role} from "../../entity/Role";
 import {finalize, Subject, takeUntil} from "rxjs";
 import {ActivatedRoute, Router} from "@angular/router";
 import {DataService} from "../../service/data/data.service";
 import {ToastrService} from "ngx-toastr";
 import {UserService} from "../../service/user/user.service";
-import {HasRoleService} from "../../service/has-role/has-role.service";
-import {HighestRoleService} from "../../service/highest-role/highest-role.service";
 import {passwordMatchingValidator} from "../../validator/password-matcher.validator";
 import {Pays} from "../../entity/Pays";
 import {PaysService} from "../../service/pays/pays.service";
 import {UserDto} from "../../entity/UserDto";
+import {UserRoleService} from "../../service/user-role/user-role.service";
+import {UserRole} from "../../entity/UserRole";
 
 @Component({
   selector: 'app-user',
@@ -26,9 +25,7 @@ export class UserComponent {
 
   localIsUpdateProcess: boolean
   localAuthStatus: boolean = false
-  localUserRoles: Role[] = []
-  localUserRolesString: string[] = []
-  userRole: string | null = null
+  localUserRoles: UserRole[] = []
   user: User
   users: User[]
   pays: Pays[]
@@ -52,7 +49,7 @@ export class UserComponent {
   private destroy$ = new Subject<void>()
 
   constructor(private formBuilder: FormBuilder, private userService: UserService, private toastrService: ToastrService,
-              public hasRoleService: HasRoleService, private highestRoleService: HighestRoleService, private dataService: DataService,
+              public userRoleService: UserRoleService, private dataService: DataService,
               private paysService: PaysService, private router: Router, private activatedRoute: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -105,7 +102,7 @@ export class UserComponent {
     const userObject = new UserDto(isUpdate ? this.idUser : null, userFormValues['titre'], userFormValues['nomUser'],
       userFormValues['prenomUser'], userFormValues['dateNaissance'], userFormValues['adresse'], userFormValues['idPays'],
       userFormValues['ville'], userFormValues['codePostal'], userFormValues['email'], userFormValues['telephone'],
-      userFormValues['username'], userFormValues['password'], userFormValues['photo'], 'Inactive', [], false)
+      userFormValues['username'], userFormValues['password'], userFormValues['photo'], 'Inactive', false, false)
 
     const userServiceCall = isUpdate ? this.userService.update(this.idUser, userObject) : this.userService.save(userObject)
 
@@ -222,8 +219,6 @@ export class UserComponent {
   getUserRolesFromDataService(): void {
     this.dataService.userRoles$.pipe(takeUntil(this.destroy$)).subscribe(userRoles => {
       this.localUserRoles = userRoles
-      this.localUserRolesString = userRoles.map(role => role.libelle)
-      this.userRole = this.highestRoleService.getHighestRole(this.localUserRolesString)
     })
   }
 

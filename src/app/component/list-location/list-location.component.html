@@ -1,0 +1,162 @@
+<div class="container py-4">
+
+  <!-- EN-TÊTE -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold text-dark mb-1">
+        <i class="fa fa-map-marker-alt text-primary me-2"></i>
+        Gestion des locations de panneaux publicitaires
+      </h3>
+      <p class="text-muted mb-0">
+        Consultez, recherchez et gérez les locations de panneaux enregistrées.
+      </p>
+    </div>
+
+    <div class="mt-3 mt-md-0">
+      <span class="badge bg-primary-subtle text-primary fs-6 px-3 py-2">
+        <i class="fa fa-map-marker-alt me-1"></i>
+        {{ locations?.length || 0 }} location(s)
+      </span>
+    </div>
+  </div>
+
+  <!-- CARTE PRINCIPALE -->
+  <div class="card border-0 shadow-sm rounded-3">
+
+    <!-- BARRE DE RECHERCHE -->
+    <div class="card-header bg-white border-0 p-3 p-md-4">
+      <div class="row align-items-center g-3">
+
+        <div class="col-12 col-md-6 col-lg-5">
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0">
+              <i class="fa fa-search text-muted"></i>
+            </span>
+
+            <input type="text"
+                   class="form-control bg-light border-start-0"
+                   placeholder="Rechercher par client..."
+                   [(ngModel)]="searchTerm">
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6 text-md-end">
+          <span class="text-muted small">
+            <i class="fa fa-info-circle me-1"></i>
+            Cliquez sur le nom du client pour trier les panneaux.
+          </span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TABLEAU -->
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+
+        <thead class="table-light">
+        <tr>
+          <th class="text-center">N°</th>
+          <th>Date</th>
+          <th>Client</th>
+          <th>Montant</th>
+          <th>Details</th>
+          <th class="text-center">Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr *ngFor="let l of locations | userFilter:searchTerm |
+          paginate: { itemsPerPage: pageSize, currentPage: page, totalItems: count }">
+
+          <!-- NUMÉRO -->
+          <td class="text-center text-muted">
+            {{ l.id }}
+          </td>
+
+          <!-- DATE -->
+          <td>
+            <div class="d-flex align-items-center">
+              <i class="fa fa-map-marker-alt text-primary me-2"></i>
+              <span class="fw-semibold text-dark">
+                {{ l.dateLocation }}
+              </span>
+            </div>
+          </td>
+
+          <!-- CLIENT -->
+          <td>
+            {{ l.client.user.nom }} {{ l.client.user.prenom }}
+          </td>
+
+          <!-- DETAIL -->
+          <td>
+            Détails
+          </td>
+
+          <!-- ACTIONS -->
+          <td>
+            <div class="d-flex align-items-center justify-content-center gap-2">
+
+              <button type="button"
+                      class="btn btn-outline-primary btn-sm action-btn"
+                      title="Modifier le panneau"
+                      *ngIf="userRoleService.hasRole(localUserRoles, 'ADMIN')">
+                <i class="fa fa-pencil"></i>
+              </button>
+
+              <button type="button"
+                      class="btn btn-outline-danger btn-sm action-btn"
+                      title="Désactiver le panneau"
+                      *ngIf="userRoleService.hasRole(localUserRoles, 'ADMIN')">
+                <i class="fa fa-trash"></i>
+              </button>
+
+            </div>
+          </td>
+
+        </tr>
+
+        <!-- AUCUNE LOCATION -->
+        <tr *ngIf="(locations | userFilter:searchTerm)?.length === 0">
+          <td colspan="6" class="text-center py-5">
+
+            <i class="fa fa-map-marker-alt fa-3x text-muted mb-3"></i>
+
+            <h6 class="fw-semibold text-dark">
+              Aucune location trouvé
+            </h6>
+
+            <p class="text-muted mb-0">
+              Essayez avec un autre terme de recherche.
+            </p>
+
+          </td>
+        </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="card-footer bg-white border-0 p-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center">
+
+        <small class="text-muted mb-2 mb-md-0">
+          Liste des locations de panneaux enregistrées
+        </small>
+
+        <pagination-controls
+          previousLabel="Précédent"
+          nextLabel="Suivant"
+          [responsive]="true"
+          (pageChange)="handlePageChange($event)">
+        </pagination-controls>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>

@@ -1,19 +1,18 @@
 import {Component} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {Role} from "../../entity/Role";
 import {Panneau} from "../../entity/Panneau";
 import {Proprietaire} from "../../entity/Proprietaire";
 import {Subject, takeUntil} from "rxjs";
 import {PanneauService} from "../../service/panneau/panneau.service";
 import {ProprietaireService} from "../../service/proprietaire/proprietaire.service";
-import {HasRoleService} from "../../service/has-role/has-role.service";
-import {HighestRoleService} from "../../service/highest-role/highest-role.service";
 import {DataService} from "../../service/data/data.service";
 import {NavigationService} from "../../service/navigation/navigation.service";
 import {ToastrService} from "ngx-toastr";
 import {PanneauDto} from "../../entity/PanneauDto";
 import {Pays} from "../../entity/Pays";
 import {PaysService} from "../../service/pays/pays.service";
+import {UserRole} from "../../entity/UserRole";
+import {UserRoleService} from "../../service/user-role/user-role.service";
 
 @Component({
   selector: 'app-panneau-new',
@@ -24,10 +23,8 @@ export class PanneauNewComponent {
 
   localIsUpdateProcess: boolean
   localAuthStatus: boolean = false
-  localUserRoles: Role[] = []
-  localUserRolesString: string[] = []
+  localUserRoles: UserRole[] = []
   localPropretaire: Proprietaire | null
-  userRole: string | null = null
   panneau: Panneau
   panneaux: Panneau[]
   proprietaires: Proprietaire[]
@@ -39,7 +36,7 @@ export class PanneauNewComponent {
   private destroy$ = new Subject<void>()
 
   constructor(private formBuilder: FormBuilder, private panneauService: PanneauService, private proprietaireService: ProprietaireService,
-              public hasRoleService: HasRoleService, private highestRoleService: HighestRoleService, private dataService: DataService,
+              public userRoleService: UserRoleService, private dataService: DataService,
               private navigationService: NavigationService, private toastrService: ToastrService, private paysService: PaysService,) {
   }
 
@@ -87,8 +84,6 @@ export class PanneauNewComponent {
   getUserRolesFromDataService(): void {
     this.dataService.userRoles$.pipe(takeUntil(this.destroy$)).subscribe(userRoles => {
       this.localUserRoles = userRoles
-      this.localUserRolesString = userRoles.map(role => role.libelle)
-      this.userRole = this.highestRoleService.getHighestRole(this.localUserRolesString)
     })
   }
 

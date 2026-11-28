@@ -1,17 +1,16 @@
 import {Component} from '@angular/core';
-import {Role} from "../../entity/Role";
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
 import {Panneau} from "../../entity/Panneau";
 import {Proprietaire} from "../../entity/Proprietaire";
 import {ToastrService} from "ngx-toastr";
-import {HasRoleService} from "../../service/has-role/has-role.service";
-import {HighestRoleService} from "../../service/highest-role/highest-role.service";
 import {DataService} from "../../service/data/data.service";
 import {PanneauService} from "../../service/panneau/panneau.service";
 import {ProprietaireService} from "../../service/proprietaire/proprietaire.service";
 import {finalize, Subject, takeUntil} from "rxjs";
 import {PanneauDto} from "../../entity/PanneauDto";
 import {NavigationService} from "../../service/navigation/navigation.service";
+import {UserRole} from "../../entity/UserRole";
+import {UserRoleService} from "../../service/user-role/user-role.service";
 
 @Component({
   selector: 'app-panneau',
@@ -22,9 +21,7 @@ export class PanneauComponent {
 
   localIsUpdateProcess: boolean
   localAuthStatus: boolean = false
-  localUserRoles: Role[] = []
-  localUserRolesString: string[] = []
-  userRole: string | null = null
+  localUserRoles: UserRole[] = []
   panneau: Panneau
   panneaux: Panneau[]
   proprietaires: Proprietaire[]
@@ -48,7 +45,7 @@ export class PanneauComponent {
   private destroy$ = new Subject<void>()
 
   constructor(private formBuilder: FormBuilder, private panneauService: PanneauService, private proprietaireService: ProprietaireService,
-              public hasRoleService: HasRoleService, private highestRoleService: HighestRoleService, private dataService: DataService,
+              public userRoleService: UserRoleService, private dataService: DataService,
               private navigationService: NavigationService, private toastrService: ToastrService) { }
 
   ngOnInit(): void {
@@ -85,8 +82,6 @@ export class PanneauComponent {
   getUserRolesFromDataService(): void {
     this.dataService.userRoles$.pipe(takeUntil(this.destroy$)).subscribe(userRoles => {
       this.localUserRoles = userRoles
-      this.localUserRolesString = userRoles.map(role => role.libelle)
-      this.userRole = this.highestRoleService.getHighestRole(this.localUserRolesString)
     })
   }
 

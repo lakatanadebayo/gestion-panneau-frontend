@@ -7,7 +7,6 @@ export class Location {
     public dateLocation: string,
     public client: Client,
     public montantLocation: number,
-    public locationPanneaux: LocationPanneau[],
     public dateCreation: string,
     public codeUtilisateurCreation: string,
     public dateModification: string,

@@ -3,7 +3,6 @@ import {FormBuilder, FormGroup, Validators} from "@angular/forms";
 import {UserDto} from "../../entity/UserDto";
 import {UserService} from "../../service/user/user.service";
 import {ToastrService} from "ngx-toastr";
-import {HighestRoleService} from "../../service/highest-role/highest-role.service";
 import {DataService} from "../../service/data/data.service";
 import {PaysService} from "../../service/pays/pays.service";
 import {Router} from "@angular/router";
@@ -27,8 +26,7 @@ export class InscriptionComponent {
   userForm: FormGroup
 
   constructor(private formBuilder: FormBuilder, private userService: UserService, private toastrService: ToastrService,
-              private highestRoleService: HighestRoleService, private dataService: DataService,
-              private paysService: PaysService, private router: Router,
+              private dataService: DataService, private paysService: PaysService, private router: Router,
               ) { }
 
   ngOnInit(): void {
@@ -63,7 +61,7 @@ export class InscriptionComponent {
       confirmPassword: ['', [Validators.required]],
       photo: [''],
       ajoutCompteClient: [false],
-      ajouteCompteProprietaire: [false]
+      ajoutCompteProprietaire: [false]
     })
 
     this.userForm.setValidators(passwordMatchingValidator)
@@ -74,8 +72,8 @@ export class InscriptionComponent {
     const userObject = new UserDto(null, userFormValues['titre'], userFormValues['nomUser'],
       userFormValues['prenomUser'], userFormValues['dateNaissance'], userFormValues['adresse'], userFormValues['idPays'],
       userFormValues['ville'], userFormValues['codePostal'], userFormValues['email'], userFormValues['telephone'],
-      userFormValues['username'], userFormValues['password'], userFormValues['photo'], 'Inactive', [],
-      userFormValues['ajoutCompteClient'], userFormValues['ajouteCompteProprietaire'])
+      userFormValues['username'], userFormValues['password'], userFormValues['photo'], 'Inactive',
+      userFormValues['ajoutCompteClient'], userFormValues['ajoutCompteProprietaire'])
 
     this.userService.save(userObject).subscribe({
       next:userFromApi => {

@@ -1,12 +1,9 @@
 import {Component} from '@angular/core';
-import {Role} from "../../entity/Role";
 import {User} from "../../entity/User";
 import {FormArray, FormBuilder, FormGroup, Validators} from "@angular/forms";
 import {Subject, takeUntil} from "rxjs";
 import {UserService} from "../../service/user/user.service";
 import {ToastrService} from "ngx-toastr";
-import {HasRoleService} from "../../service/has-role/has-role.service";
-import {HighestRoleService} from "../../service/highest-role/highest-role.service";
 import {DataService} from "../../service/data/data.service";
 import {Panneau} from "../../entity/Panneau";
 import {Client} from "../../entity/Client";
@@ -16,6 +13,8 @@ import {LocationDto} from "../../entity/LocationDto";
 import {LocationService} from "../../service/location/location.service";
 import {NavigationService} from "../../service/navigation/navigation.service";
 import {LocationPanneauDto} from "../../entity/LocationPanneauDto";
+import {UserRole} from "../../entity/UserRole";
+import {UserRoleService} from "../../service/user-role/user-role.service";
 
 @Component({
   selector: 'app-location',
@@ -26,22 +25,18 @@ export class LocationComponent {
 
   localIsUpdateProcess: boolean
   localAuthStatus: boolean = false
-  localUserRoles: Role[] = []
-  localUserRolesString: string[] = []
+  localUserRoles: UserRole[] = []
   localClient: Client | null
-  userRole: string | null = null
   user: User
-  users: User[]
   panneaux: Panneau[]
   clients: Client[]
-  locationPanneauDtos: LocationPanneauDto[]
   submitted = false
   locationForm: FormGroup
 
   private destroy$ = new Subject<void>()
 
   constructor(private formBuilder: FormBuilder, private userService: UserService, private toastrService: ToastrService,
-              public hasRoleService: HasRoleService, private highestRoleService: HighestRoleService, private dataService: DataService,
+              public userRoleService: UserRoleService, private dataService: DataService,
               private clientService: ClientService, private panneauService: PanneauService,
               private locationService: LocationService, private navigationService: NavigationService) { }
 
@@ -138,8 +133,6 @@ export class LocationComponent {
   getUserRolesFromDataService(): void {
     this.dataService.userRoles$.pipe(takeUntil(this.destroy$)).subscribe(userRoles => {
       this.localUserRoles = userRoles
-      this.localUserRolesString = userRoles.map(role => role.libelle)
-      this.userRole = this.highestRoleService.getHighestRole(this.localUserRolesString)
     })
   }
 

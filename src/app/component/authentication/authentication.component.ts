@@ -12,7 +12,6 @@ import {Client} from "../../entity/Client";
 import {Proprietaire} from "../../entity/Proprietaire";
 import {catchError, forkJoin, of, switchMap, tap, throwError} from "rxjs";
 import {UserId} from "../../entity/UserId";
-import {Role} from "../../entity/Role";
 
 @Component({
   selector: 'app-authentication',
@@ -70,7 +69,7 @@ export class AuthenticationComponent implements OnInit {
       // Récupération des informations utilisateur
       switchMap(() => this.userService.login(loginRequest)),
 
-      // Vérification de l'utilisateur
+      // Récupération de l'utilisateur puis de ses rôles
       switchMap(user => {
 
         if (!user?.id) {
@@ -79,17 +78,16 @@ export class AuthenticationComponent implements OnInit {
 
         this.user = user;
         this.dataService.setUser(user);
-        this.dataService.setUserRoles(user.roles);
 
         const userId = new UserId(user.id);
 
-        // Récupération facultative du client et du propriétaire
         return forkJoin({
-
+          roles: this.userService.getUserRole(user.id).pipe(
+            catchError(() => of([]))
+          ),
           client: this.clientService.getByUserId(userId).pipe(
             catchError(() => of(null))
           ),
-
           proprietaire: this.proprietaireService.getByUserId(userId).pipe(
             catchError(() => of(null))
           )
@@ -98,11 +96,14 @@ export class AuthenticationComponent implements OnInit {
 
     ).subscribe({
 
-      next: ({ client, proprietaire }) => {
+      next: ({ roles, client, proprietaire }) => {
+
+        console.log('Rôles utilisateur :', roles);
 
         this.client = client;
         this.proprietaire = proprietaire;
 
+        this.dataService.setUserRoles(roles);
         this.dataService.setClient(client);
         this.dataService.setProprietaire(proprietaire);
 

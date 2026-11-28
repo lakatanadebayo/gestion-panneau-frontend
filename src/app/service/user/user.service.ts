@@ -47,4 +47,8 @@ export class UserService {
   findByUsername(findByUsername: FindByUsername): Observable<any> {
     return this.httpClient.post(this.baseUrl+"/user/check-username", findByUsername)
   }
+
+  getUserRole(id: any): Observable<any> {
+    return this.httpClient.get(this.baseUrl+"/user/role/"+id)
+  }
 }

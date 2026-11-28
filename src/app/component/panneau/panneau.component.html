@@ -127,7 +127,7 @@
               <button type="button"
                       class="btn btn-outline-primary btn-sm action-btn"
                       title="Modifier le panneau"
-                      *ngIf="hasRoleService.hasAnyRole(['ADMIN'], userRole)"
+                      *ngIf="userRoleService.hasRole(localUserRoles, 'ADMIN')"
                       (click)="update(p.id)">
                 <i class="fa fa-pencil"></i>
               </button>
@@ -135,7 +135,7 @@
               <button type="button"
                       class="btn btn-outline-danger btn-sm action-btn"
                       title="Désactiver le panneau"
-                      *ngIf="hasRoleService.hasAnyRole(['ADMIN'], userRole)"
+                      *ngIf="userRoleService.hasRole(localUserRoles, 'ADMIN')"
                       (click)="desactiverPanneau(p.id)">
                 <i class="fa fa-trash"></i>
               </button>

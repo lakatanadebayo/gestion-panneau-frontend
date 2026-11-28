@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { HasRoleService } from './has-role.service';
+import { UserRoleService } from './user-role.service';
 
-describe('HasRoleService', () => {
-  let service: HasRoleService;
+describe('UserRoleService', () => {
+  let service: UserRoleService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(HasRoleService);
+    service = TestBed.inject(UserRoleService);
   });
 
   it('should be created', () => {

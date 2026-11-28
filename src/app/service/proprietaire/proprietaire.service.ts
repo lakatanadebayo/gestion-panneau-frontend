@@ -1,10 +1,9 @@
-import { Injectable } from '@angular/core';
+import {Injectable} from '@angular/core';
 import {Global} from "../../../global";
 import {HttpClient} from "@angular/common/http";
 import {Proprietaire} from "../../entity/Proprietaire";
 import {Observable} from "rxjs";
 import {UserId} from "../../entity/UserId";
-import {Panneau} from "../../entity/Panneau";
 
 @Injectable({
   providedIn: 'root'

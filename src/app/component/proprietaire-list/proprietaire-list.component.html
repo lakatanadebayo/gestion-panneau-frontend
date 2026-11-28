@@ -1,0 +1,204 @@
+<div class="container py-4">
+
+  <!-- EN-TÊTE -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold text-dark mb-1">
+        <i class="fa fa-users text-primary me-2"></i>
+        Gestion des propriétaires de panneau
+      </h3>
+      <p class="text-muted mb-0">
+        Consultez, recherchez et gérez les propriétaires de la plateforme.
+      </p>
+    </div>
+
+    <div class="mt-3 mt-md-0">
+      <span class="badge bg-primary-subtle text-primary fs-6 px-3 py-2">
+        <i class="fa fa-users me-1"></i>
+        {{ proprietaires?.length || 0 }} propriétaire(s)
+      </span>
+    </div>
+  </div>
+
+  <!-- CARTE PRINCIPALE -->
+  <div class="card border-0 shadow-sm rounded-3">
+
+    <!-- BARRE DE RECHERCHE -->
+    <div class="card-header bg-white border-0 p-3 p-md-4">
+      <div class="row align-items-center g-3">
+
+        <div class="col-12 col-md-6 col-lg-5">
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0">
+              <i class="fa fa-search text-muted"></i>
+            </span>
+
+            <input type="text"
+                   class="form-control bg-light border-start-0"
+                   placeholder="Rechercher par nom, email, username..."
+                   [(ngModel)]="searchTerm">
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6 text-md-end">
+          <span class="text-muted small">
+            <i class="fa fa-info-circle me-1"></i>
+            Cliquez sur le nom pour trier les propriétaires.
+          </span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TABLEAU -->
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+
+        <thead class="table-light">
+        <tr>
+          <th class="text-center">N°</th>
+          <th>Titre</th>
+          <th (click)="sortBy('nom')" role="button">
+            Nom & Prénom
+            <i class="fa fa-sort text-muted ms-1"></i>
+          </th>
+          <th>Date naissance</th>
+          <th>Adresse</th>
+          <th>Pays</th>
+          <th>Ville</th>
+          <th>Code postal</th>
+          <th>Email</th>
+          <th>Téléphone</th>
+          <th>Photo</th>
+          <th>Username</th>
+          <th class="text-center">Statut</th>
+          <th class="text-center">Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr *ngFor="let p of proprietaires | userFilter:searchTerm |
+          paginate: { itemsPerPage: pageSize, currentPage: page, totalItems: count }">
+
+          <td class="text-center text-muted">
+            {{ p.id }}
+          </td>
+
+          <td>{{ p.user.titre }}</td>
+
+          <td>
+            <span class="fw-semibold text-dark">
+              {{ p.user.nom }} {{ p.user.prenom }}
+            </span>
+          </td>
+
+          <td class="text-nowrap">{{ p.user.dateNaissance }}</td>
+          <td>{{ p.user.adresse }}</td>
+          <td>{{ p.user.pays?.nom }}</td>
+          <td>{{ p.user.ville }}</td>
+          <td>{{ p.user.codePostal }}</td>
+
+          <td>
+            <span class="text-primary">{{ p.user.email }}</span>
+          </td>
+
+          <td class="text-nowrap">{{ p.user.telephone }}</td>
+
+          <td>
+            <span *ngIf="p.user.photo; else noPhoto">
+              {{ p.user.photo }}
+            </span>
+            <ng-template #noPhoto>
+              <span class="text-muted">Non renseignée</span>
+            </ng-template>
+          </td>
+
+          <td>
+            <span class="badge bg-light text-dark border">
+              {{ p.user.username }}
+            </span>
+          </td>
+
+          <!-- STATUT -->
+          <td class="text-center">
+            <span class="badge rounded-pill px-3 py-2"
+                  [ngClass]="p.state === 'Active'
+                    ? 'bg-success-subtle text-success'
+                    : 'bg-danger-subtle text-danger'">
+
+              <i class="fa me-1"
+                 [ngClass]="p.state === 'Active'
+                   ? 'fa-check-circle'
+                   : 'fa-times-circle'">
+              </i>
+
+              {{ p.state === 'Active' ? 'Actif' : 'Inactif' }}
+            </span>
+          </td>
+
+          <!-- ACTIONS -->
+          <td>
+            <div class="d-flex align-items-center justify-content-center gap-2">
+
+              <button type="button"
+                      class="btn btn-outline-danger btn-sm action-btn"
+                      title="Supprimer"
+                      *ngIf="userRoleService.hasRole(localUserRoles, 'ADMIN')"
+                      (click)="desactiverProprietaire(p.id)">
+                <i class="fa fa-trash"></i>
+              </button>
+
+              <div class="form-check form-switch mb-0"
+                   *ngIf="userRoleService.hasRole(localUserRoles, 'ADMIN')"
+                   title="Changer le statut">
+
+                <input class="form-check-input"
+                       type="checkbox"
+                       role="switch"
+                       [id]="'userSwitch' + p.id"
+                       [checked]="p.state === 'Active'"
+                       (change)="changerStatutProprietaire(p.id)">
+              </div>
+
+            </div>
+          </td>
+
+        </tr>
+
+        <!-- AUCUN PROPRIETAIRE -->
+        <tr *ngIf="(proprietaires | userFilter:searchTerm)?.length === 0">
+          <td colspan="15" class="text-center py-5">
+            <i class="fa fa-users fa-3x text-muted mb-3"></i>
+            <h6 class="fw-semibold text-dark">Aucun propriétaire trouvé</h6>
+            <p class="text-muted mb-0">
+              Essayez avec un autre terme de recherche.
+            </p>
+          </td>
+        </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="card-footer bg-white border-0 p-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center">
+
+        <small class="text-muted mb-2 mb-md-0">
+          Liste des propriétaires enregistrés
+        </small>
+
+        <pagination-controls
+          previousLabel="Précédent"
+          nextLabel="Suivant"
+          [responsive]="true"
+          (pageChange)="handlePageChange($event)">
+        </pagination-controls>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>
