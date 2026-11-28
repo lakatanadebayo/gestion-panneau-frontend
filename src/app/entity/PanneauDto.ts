@@ -4,6 +4,7 @@ export class PanneauDto {
     public adresse: string,
     public ville: string,
     public idPays: any,
+    public prixUnitaire: number,
     public idProprietaire: any,
     /*public dateCreation: string,
     public codeUtilisateurCreation: string,

@@ -91,6 +91,7 @@ export class PanneauComponent {
       adresse: ['', [Validators.required]],
       ville: ['', [Validators.required]],
       idPays: ['', [Validators.required]],
+      prixUnitaire: ['', [Validators.required]],
       idProprietaire: ['', [Validators.required]]
     })
 
@@ -111,7 +112,8 @@ export class PanneauComponent {
     const panneauFormValues = this.panneauForm.value
     const isUpdate = this.localIsUpdateProcess
     const panneauObject = new PanneauDto(isUpdate ? this.idPanneau : null, panneauFormValues['adresse'],
-      panneauFormValues['ville'], panneauFormValues['idPanneau'], panneauFormValues['idProprietaire'])
+      panneauFormValues['ville'], panneauFormValues['idPanneau'], panneauFormValues['prixUnitaire'],
+      panneauFormValues['idProprietaire'])
 
     const panneauServiceCall = isUpdate ? this.panneauService.update(this.idPanneau, panneauObject) :
       this.panneauService.save(panneauObject)

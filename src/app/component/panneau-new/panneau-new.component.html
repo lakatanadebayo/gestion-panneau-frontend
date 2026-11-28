@@ -138,6 +138,29 @@
             </small>
           </div>
 
+          <!-- PRIX UNITAIRE -->
+          <div class="col-12 col-md-6">
+            <label for="prixUnitaire" class="form-label">
+              Prix unitaire <span class="text-danger">*</span>
+            </label>
+
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <input type="number"
+                     class="form-control"
+                     formControlName="prixUnitaire"
+                     min="0"
+                     step="0.01"
+                     placeholder="Ex. : 250.00"
+                     >
+            </div>
+
+            <small class="text-danger"
+                   *ngIf="submitted && hasError('prixUnitaire', 'required')">
+              Le prix unitaire du panneau est obligatoire.
+            </small>
+          </div>
+
         </div>
 
         <hr class="my-4">

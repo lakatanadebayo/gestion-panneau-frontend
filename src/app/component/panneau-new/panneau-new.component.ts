@@ -104,6 +104,7 @@ export class PanneauNewComponent {
       adresse: ['', [Validators.required]],
       ville: ['', [Validators.required]],
       idPays: ['', [Validators.required]],
+      prixUnitaire: ['', [Validators.required]],
       idProprietaire: ['', [Validators.required]]
     })
 
@@ -134,6 +135,7 @@ export class PanneauNewComponent {
       values.adresse,
       values.ville,
       values.idPays,
+      values.prixUnitaire,
       this.localPropretaire.id
     );
 

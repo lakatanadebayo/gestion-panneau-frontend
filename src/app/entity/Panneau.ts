@@ -7,6 +7,7 @@ export class Panneau {
     public adresse: string,
     public ville: string,
     public pays: Pays,
+    public prixUnitaire: number,
     public proprietaire: Proprietaire,
     public dateCreation: string,
     public codeUtilisateurCreation: string,
