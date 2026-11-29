@@ -146,13 +146,14 @@
 
             <div class="input-group">
               <span class="input-group-text">$</span>
-              <input type="number"
+              <input id="prixUnitaire"
+                     type="number"
                      class="form-control"
-                     formControlName="prixUnitaire"
                      min="0"
                      step="0.01"
                      placeholder="Ex. : 250.00"
-                     >
+                     formControlName="prixUnitaire"
+                     [class.is-invalid]="submitted && isInvalid('prixUnitaire')">
             </div>
 
             <small class="text-danger"
