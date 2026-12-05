@@ -1,0 +1,346 @@
+<div class="container py-4 py-lg-5">
+
+  <!-- EN-TÊTE -->
+  <div class="page-header mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <div class="header-icon">
+        <i class="fa fa-file-contract"></i>
+      </div>
+
+      <div>
+        <h4 class="fw-bold mb-1">
+          Réservation de panneaux publicitaires
+        </h4>
+        <p class="text-muted mb-0">
+          Recherchez les panneaux disponibles et réservez-les.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMULAIRE DE RECHERCHE -->
+  <div class="card form-card shadow-sm mb-4">
+
+    <div class="card-header bg-white py-3">
+      <i class="fa fa-search text-primary me-2"></i>
+      <span class="fw-semibold">Rechercher des panneaux</span>
+    </div>
+
+    <div class="card-body p-3 p-md-4">
+
+      <form [formGroup]="rechercheForm"
+            (ngSubmit)="rechercherPanneaux()">
+
+        <div class="row g-3">
+
+          <!-- DATE DÉBUT -->
+          <div class="col-12 col-md-6 col-lg-4">
+            <label class="form-label">
+              Date début <span class="text-danger">*</span>
+            </label>
+
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="fa fa-calendar-alt"></i>
+              </span>
+
+              <input type="date"
+                     class="form-control"
+                     formControlName="dateDebut"
+                     [class.is-invalid]="isInvalid('dateDebut')">
+            </div>
+
+            <small class="text-danger"
+                   *ngIf="isInvalid('dateDebut')">
+              La date de début est obligatoire.
+            </small>
+          </div>
+
+          <!-- DATE FIN -->
+          <div class="col-12 col-md-6 col-lg-4">
+            <label class="form-label">
+              Date fin <span class="text-danger">*</span>
+            </label>
+
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="fa fa-calendar-check"></i>
+              </span>
+
+              <input type="date"
+                     class="form-control"
+                     formControlName="dateFin"
+                     [class.is-invalid]="isInvalid('dateFin')">
+            </div>
+
+            <small class="text-danger"
+                   *ngIf="isInvalid('dateFin')">
+              La date de fin est obligatoire.
+            </small>
+
+            <small class="text-danger"
+                   *ngIf="rechercheForm.hasError('dateRangeInvalid')
+                     && rechercheForm.get('dateFin')?.touched">
+              La date de fin doit être postérieure à la date de début.
+            </small>
+          </div>
+
+          <!-- VILLE -->
+          <div class="col-12 col-lg-4">
+            <label class="form-label">Ville</label>
+
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="fa fa-map-marker-alt"></i>
+              </span>
+
+              <input type="text"
+                     class="form-control"
+                     formControlName="ville"
+                     placeholder="Toutes les villes">
+            </div>
+          </div>
+
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+
+          <button type="button"
+                  class="btn btn-light border px-4"
+                  (click)="reinitialiser()">
+            <i class="fa fa-refresh me-2"></i>
+            Réinitialiser
+          </button>
+
+          <button type="submit"
+                  class="btn btn-primary px-4"
+                  [disabled]="isLoading">
+
+            <i class="fa fa-search me-2"></i>
+
+            {{ isLoading ? 'Recherche...' : 'Rechercher' }}
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <!-- MESSAGE D'ERREUR -->
+  <div *ngIf="messageErreur"
+       class="alert alert-danger">
+    <i class="fa fa-exclamation-circle me-2"></i>
+    {{ messageErreur }}
+  </div>
+
+  <!-- RÉSULTATS DE RECHERCHE -->
+  <div *ngIf="rechercheEffectuee"
+       class="card form-card shadow-sm mb-4">
+
+    <div class="card-header bg-white py-3">
+      <i class="fa fa-map-marker-alt text-primary me-2"></i>
+      <span class="fw-semibold">Panneaux disponibles</span>
+    </div>
+
+    <div class="card-body p-3 p-md-4">
+
+      <div *ngIf="panneauxDisponibles.length === 0"
+           class="text-center py-4">
+
+        <i class="fa fa-info-circle fs-3 text-muted"></i>
+
+        <p class="text-muted mt-3 mb-0">
+          Aucun panneau disponible pour cette période.
+        </p>
+
+      </div>
+
+      <div class="row g-3">
+
+        <div class="col-12 col-md-6 col-xl-4"
+             *ngFor="let panneau of panneauxDisponibles">
+
+          <div class="location-item h-100">
+
+            <div class="p-3">
+
+              <div class="d-flex align-items-start gap-3">
+
+                <div class="location-icon">
+                  <i class="fa fa-map-marker-alt"></i>
+                </div>
+
+                <div class="flex-grow-1">
+
+                  <h6 class="fw-bold mb-1">
+                    {{ panneau.adresse }}
+                  </h6>
+
+                  <small class="text-muted">
+                    {{ panneau.ville }}
+                  </small>
+
+                  <div class="mt-3">
+                    <span class="text-muted small">
+                      Prix unitaire / jour
+                    </span>
+
+                    <h5 class="fw-bold text-success mb-0">
+                      {{ panneau.prixUnitaire | number:'1.2-2' }} $
+                    </h5>
+                  </div>
+
+                </div>
+
+              </div>
+
+              <button type="button"
+                      class="btn btn-outline-primary w-100 mt-3"
+                      [disabled]="estDansPanier(panneau)"
+                      (click)="ajouterAuPanier(panneau)">
+
+                <i class="fa me-2"
+                   [ngClass]="estDansPanier(panneau)
+                     ? 'fa-check'
+                     : 'fa-cart-plus'">
+                </i>
+
+                {{ estDansPanier(panneau)
+                ? 'Déjà dans le panier'
+                : 'Ajouter au panier' }}
+
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PANIER -->
+  <div class="card form-card shadow-sm"
+       *ngIf="panier.length > 0">
+
+    <div class="card-header bg-white py-3">
+      <i class="fa fa-shopping-cart text-primary me-2"></i>
+      <span class="fw-semibold">Récapitulatif de la réservation</span>
+    </div>
+
+    <div class="card-body p-3 p-md-4">
+
+      <!-- MONTANT TOTAL -->
+      <div class="total-amount p-3 rounded-3 mb-4">
+
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <i class="fa fa-money-bill-wave"></i>
+          <span class="text-muted fw-semibold">
+            Montant total
+          </span>
+        </div>
+
+        <h3 class="fw-bold text-success mb-0">
+          {{ getMontantTotal() | number:'1.2-2' }} $
+        </h3>
+
+        <small class="text-muted">
+          {{ panier.length }} panneau(x) sélectionné(s)
+        </small>
+
+      </div>
+
+      <!-- LISTE DES PANNEAUX -->
+      <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+          <thead class="table-light">
+          <tr>
+            <th>Panneau</th>
+            <th>Prix / jour</th>
+            <th>Date début</th>
+            <th>Date fin</th>
+            <th>Montant</th>
+            <th></th>
+          </tr>
+          </thead>
+
+          <tbody>
+          <tr *ngFor="let item of panier">
+
+            <td>
+              <div class="fw-semibold">
+                {{ item.panneau.adresse }}
+              </div>
+              <small class="text-muted">
+                {{ item.panneau.ville }}
+              </small>
+            </td>
+
+            <td>
+              {{ item.panneau.prixUnitaire | number:'1.2-2' }} $
+            </td>
+
+            <td>{{ item.dateDebut }}</td>
+
+            <td>{{ item.dateFin }}</td>
+
+            <td class="fw-bold text-success">
+              {{ item.montantLigne | number:'1.2-2' }} $
+            </td>
+
+            <td>
+              <button type="button"
+                      class="btn btn-outline-danger btn-sm"
+                      title="Retirer du panier"
+                      (click)="retirerDuPanier(item.panneau.id)">
+
+                <i class="fa fa-trash"></i>
+
+              </button>
+            </td>
+
+          </tr>
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="form-actions d-flex flex-wrap justify-content-end gap-2 mt-4">
+
+        <button type="button"
+                class="btn btn-light border px-4"
+                (click)="reinitialiser()">
+
+          <i class="fa fa-times me-2"></i>
+          Annuler
+
+        </button>
+
+        <button type="button"
+                class="btn btn-primary px-4"
+                [disabled]="isSubmitting || panier.length === 0"
+                (click)="validerReservation()">
+
+          <i class="fa fa-check me-2"></i>
+
+          {{ isSubmitting
+          ? 'Enregistrement...'
+          : 'Valider la réservation' }}
+
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>

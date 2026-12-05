@@ -1,53 +1,3 @@
-<!--
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
-  <div class="container">
-
-    &lt;!&ndash; Logo &ndash;&gt;
-    <a class="navbar-brand fw-bold" routerLink="/">Gestion des panneaux publicitaires</a>
-
-    &lt;!&ndash; Bouton mobile &ndash;&gt;
-    <button class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarContent">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-
-    &lt;!&ndash; Navigation &ndash;&gt;
-    <div class="collapse navbar-collapse" id="navbarContent">
-
-      <ul class="navbar-nav me-auto">
-        <li class="nav-item"><a class="nav-link" routerLink="/">Accueil</a></li>
-        <li class="nav-item"><a class="nav-link" routerLink="/app/admin/user">Utilisateur</a></li>
-        <li class="nav-item"><a class="nav-link" routerLink="/app/owner/panneau">Panneau</a></li>
-        <li class="nav-item"><a class="nav-link" routerLink="/app/client/location">Location</a></li>
-      </ul>
-
-      &lt;!&ndash; Authentification &ndash;&gt;
-      <div class="d-flex">
-        <button
-          type="button"
-          class="btn btn-outline-success"
-          [hidden]="localAuthStatus"
-          (click)="signIn()">
-          <i class="fa fa-sign-in me-1"></i> Connexion
-        </button>
-
-        <button
-          type="button"
-          class="btn btn-outline-danger"
-          [hidden]="!localAuthStatus"
-          (click)="signOut()">
-          <i class="fa fa-sign-out me-1"></i> Déconnexion
-        </button>
-      </div>
-
-    </div>
-  </div>
-</nav>
--->
-
-
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
   <div class="container">
 
@@ -74,6 +24,10 @@
 
         <li class="nav-item">
           <a class="nav-link" routerLink="/">Accueil</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/app/home/reservation">Reservation</a>
         </li>
 
         <!-- Sous-menu Utilisateur -->

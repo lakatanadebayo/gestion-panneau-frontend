@@ -217,7 +217,7 @@
 
           <button type="submit"
                   class="btn btn-primary px-4"
-                  [disabled]="panneauForm.invalid">
+                  [disabled]="panneauForm.invalid || !localPropretaire">
 
             <i class="fa fa-save me-2"></i>
             {{ localIsUpdateProcess ? 'Enregistrer les modifications' : 'Enregistrer' }}

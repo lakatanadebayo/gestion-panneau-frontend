@@ -4,12 +4,22 @@ import {HomeComponent} from "../../component/home/home.component";
 
 
 @NgModule({
-  declarations: [],
   imports: [
     RouterModule.forChild([
-      {path: '', component: HomeComponent}
+      {
+        path: '',
+        component: HomeComponent,
+        children: [
+          {
+            path: 'reservation',
+            loadChildren: () =>
+              import('./reservation-panneau/reservation-panneau.module')
+                .then(m => m.ReservationPanneauModule)
+          }
+        ]
+      }
     ])
   ],
   exports: [RouterModule]
 })
-export class HomeRoutingModule { }
+export class HomeRoutingModule {}

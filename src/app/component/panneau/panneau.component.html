@@ -60,7 +60,7 @@
           <th>Adresse</th>
           <th>Ville</th>
           <th>Pays</th>
-
+          <th>Prix</th>
           <th (click)="sortBy('nom')" role="button">
             Propriétaire
             <i class="fa fa-sort text-muted ms-1"></i>
@@ -101,6 +101,11 @@
               <i class="fa fa-globe text-muted me-1"></i>
               {{ p.pays?.nom }}
             </span>
+          </td>
+
+          <!-- PRIX UNITAIRE -->
+          <td>
+            {{ p.prixUnitaire }}
           </td>
 
           <!-- PROPRIÉTAIRE -->

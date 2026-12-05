@@ -15,7 +15,12 @@ const routes: Routes = [
     component: AppComponent,
     children: [
 
-      {path: 'home', component: HomeComponent},
+      {
+        path: 'home',
+        loadChildren: () =>
+          import('./module/home/home.module')
+            .then(m => m.HomeModule)
+      },
 
       {path: 'admin', component: AdminPortalComponent,
         children: [

@@ -104,8 +104,7 @@ export class PanneauNewComponent {
       adresse: ['', [Validators.required]],
       ville: ['', [Validators.required]],
       idPays: ['', [Validators.required]],
-      prixUnitaire: ['', [Validators.required]],
-      idProprietaire: ['', [Validators.required]]
+      prixUnitaire: ['', [Validators.required]]
     })
 
     if (this.localIsUpdateProcess) {

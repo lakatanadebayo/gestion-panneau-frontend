@@ -4,6 +4,7 @@ import {HttpClient} from "@angular/common/http";
 import {Observable} from "rxjs";
 import {PanneauDto} from "../../entity/PanneauDto";
 import {Panneau} from "../../entity/Panneau";
+import {RecherchePanneauRequest} from "../../entity/RecherchePanneauRequest";
 
 @Injectable({
   providedIn: 'root'
@@ -28,6 +29,10 @@ export class PanneauService {
 
   getAll(): Observable<any> {
     return this.httpClient.get(this.baseUrl+"/panneau/all")
+  }
+
+  getPanneauxDisponiblesParVille(recherchePanneauRequest: RecherchePanneauRequest): Observable<any> {
+    return this.httpClient.post(this.baseUrl+"/panneau/disponible-par-ville", recherchePanneauRequest)
   }
 
   getById(id: any): Observable<any> {
