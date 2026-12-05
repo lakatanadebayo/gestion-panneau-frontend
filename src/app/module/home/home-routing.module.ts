@@ -7,14 +7,10 @@ import {HomeComponent} from "../../component/home/home.component";
   imports: [
     RouterModule.forChild([
       {
-        path: '',
-        component: HomeComponent,
+        path: '', component: HomeComponent,
         children: [
           {
-            path: 'reservation',
-            loadChildren: () =>
-              import('./reservation-panneau/reservation-panneau.module')
-                .then(m => m.ReservationPanneauModule)
+            path: 'reservation', loadChildren: () => import('./reservation-panneau/reservation-panneau.module').then(m => m.ReservationPanneauModule)
           }
         ]
       }
