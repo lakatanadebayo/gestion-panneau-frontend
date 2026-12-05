@@ -7,6 +7,7 @@ import {ToastrService} from "ngx-toastr";
 import {LocationService} from "../../service/location/location.service";
 import {UserRole} from "../../entity/UserRole";
 import {UserRoleService} from "../../service/user-role/user-role.service";
+import {LocationDto} from "../../entity/LocationDto";
 
 @Component({
   selector: 'app-list-location',
@@ -19,7 +20,7 @@ export class ListLocationComponent {
   localAuthStatus: boolean = false
   localUserRoles: UserRole[] = []
   location: Location
-  locations: Location[]
+  locations: LocationDto[]
   proprietaires: Proprietaire[]
   idPanneau: any
 

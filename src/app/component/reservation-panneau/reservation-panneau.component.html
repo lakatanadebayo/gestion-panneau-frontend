@@ -18,8 +18,24 @@
     </div>
   </div>
 
+  <!-- COMPTE CLIENT NON ASSOCIÉ -->
+  <div class="alert alert-warning d-flex align-items-start gap-3 shadow-sm"
+       *ngIf="isCompteClient()">
+
+    <i class="fa fa-exclamation-triangle fs-4 mt-1"></i>
+
+    <div>
+      <h6 class="fw-bold mb-1">Compte client non associé</h6>
+      <p class="mb-0">
+        Votre compte utilisateur ne dispose pas encore d'un compte client
+        associé. Veuillez contacter l'administrateur.
+      </p>
+    </div>
+  </div>
+
   <!-- FORMULAIRE DE RECHERCHE -->
-  <div class="card form-card shadow-sm mb-4">
+  <div class="card form-card shadow-sm mb-4"
+       *ngIf="!isCompteClient()">
 
     <div class="card-header bg-white py-3">
       <i class="fa fa-search text-primary me-2"></i>

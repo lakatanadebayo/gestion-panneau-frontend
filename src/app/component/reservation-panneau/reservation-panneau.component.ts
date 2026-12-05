@@ -9,6 +9,7 @@ import {LocationDto} from "../../entity/LocationDto";
 import {LocationPanneauDto} from "../../entity/LocationPanneauDto";
 import {Client} from "../../entity/Client";
 import {DataService} from "../../service/data/data.service";
+import {ToastrService} from "ngx-toastr";
 
 interface PanneauPanier {
   panneau: Panneau;
@@ -39,7 +40,7 @@ export class ReservationPanneauComponent implements OnInit {
   messageErreur = '';
 
   constructor(private fb: FormBuilder, private panneauService: PanneauService,
-              private locationService: LocationService, private dataService: DataService
+              private locationService: LocationService, private toastrService: ToastrService, private dataService: DataService
   ) {}
 
   ngOnInit(): void {
@@ -51,6 +52,10 @@ export class ReservationPanneauComponent implements OnInit {
     this.dataService.client$.subscribe(client => {
       this.localClient = client
     })
+  }
+
+  isCompteClient(){
+    return this.localClient == null ? true : false
   }
 
   private initialiserFormulaire(): void {
@@ -103,8 +108,8 @@ export class ReservationPanneauComponent implements OnInit {
     this.rechercheEffectuee = false;
     this.messageErreur = '';
 
-    //this.panneauService.getPanneauxDisponiblesParVille(recherchePanneauRequestObject)
-    this.panneauService.getAll()
+    this.panneauService.getPanneauxDisponiblesParVille(recherchePanneauRequestObject)
+    //this.panneauService.getAll()
       .pipe(
         finalize(() => this.isLoading = false)
       )
@@ -228,6 +233,7 @@ export class ReservationPanneauComponent implements OnInit {
       null, // id : généré par le backend
       new Date().toISOString().split('T')[0],
       this.localClient.id, // idClient
+      this.localClient.user.nom+' '+this.localClient.user.prenom,
       montantTotal,
       this.panier.map(item =>
         new LocationPanneauDto(
@@ -251,10 +257,10 @@ export class ReservationPanneauComponent implements OnInit {
       .subscribe({
         next: () => {
           this.reinitialiser();
-          // Afficher ici une notification de succès
-          // avec ton service de notification existant.
+          this.toastrService.success(`Location enregistrée avec succès !`)
         },
         error: () => {
+          this.toastrService.error("Une erreur est survenue au cours de l'enregistrement de la location")
           this.messageErreur =
             'La réservation a échoué. Veuillez réessayer.';
         }

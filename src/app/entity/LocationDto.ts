@@ -5,8 +5,9 @@ export class LocationDto {
     public id: any,
     public dateLocation: string,
     public idClient: any,
+    public nomPrenomClient: string,
     public montantLocation: number,
-    public locationPanneauDtos: LocationPanneauDto[]
+    public listPanneaux: LocationPanneauDto[]
   ) {
   }
 }

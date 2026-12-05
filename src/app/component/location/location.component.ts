@@ -91,7 +91,7 @@ export class LocationComponent {
 
       const locationPanneauDtos: LocationPanneauDto[] = locationFormValues.locationPanneaux.map((item: any) => new LocationPanneauDto(null, null, item.idPanneau, item.dateDebut, item.dateFin, item.montantLigne));
 
-      const locationObject = new LocationDto(null, locationFormValues.dateLocation, locationFormValues.idClient, locationFormValues.montantLocation, locationPanneauDtos);
+      const locationObject = new LocationDto(null, locationFormValues.dateLocation, locationFormValues.idClient, '', locationFormValues.montantLocation, locationPanneauDtos);
 
       this.locationService.save(locationObject).subscribe({
         next: () => {
