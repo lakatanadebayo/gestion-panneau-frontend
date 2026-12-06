@@ -20,6 +20,7 @@ export class ListLocationComponent {
   localAuthStatus: boolean = false
   localUserRoles: UserRole[] = []
   location: Location
+  selectedLocation: LocationDto | null = null;
   locations: LocationDto[]
   proprietaires: Proprietaire[]
   idPanneau: any
@@ -46,6 +47,14 @@ export class ListLocationComponent {
     this.getLocation()
     this.getUserRolesFromDataService()
     this.getIsUpdateProcessFromDataService()
+  }
+
+  showDetails(location: LocationDto): void {
+    this.selectedLocation = location;
+  }
+
+  closeDetails(): void {
+    this.selectedLocation = null;
   }
 
   getLocation(){
