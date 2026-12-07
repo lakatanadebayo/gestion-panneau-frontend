@@ -1,10 +1,10 @@
-import {Component} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
 import {uniqueUsernameValidator} from "../../validator/unique-username-validator";
 import {frenchPhoneValidator} from "../../validator/french-phone-validator";
 import {isoDateFormatValidator} from "../../validator/date-format-validator";
 import {User} from "../../entity/User";
-import {finalize, Subject, takeUntil} from "rxjs";
+import {finalize, takeUntil} from "rxjs";
 import {ActivatedRoute, Router} from "@angular/router";
 import {DataService} from "../../service/data/data.service";
 import {ToastrService} from "ngx-toastr";
@@ -14,61 +14,60 @@ import {Pays} from "../../entity/Pays";
 import {PaysService} from "../../service/pays/pays.service";
 import {UserDto} from "../../entity/UserDto";
 import {UserRoleService} from "../../service/user-role/user-role.service";
-import {UserRole} from "../../entity/UserRole";
+import {BaseComponent} from "../base/base.component";
 
 @Component({
   selector: 'app-user',
   templateUrl: './user.component.html',
   styleUrl: './user.component.scss'
 })
-export class UserComponent {
+export class UserComponent extends BaseComponent implements OnInit {
 
-  localIsUpdateProcess: boolean
-  localAuthStatus: boolean = false
-  localUserRoles: UserRole[] = []
-  user: User
-  users: User[]
-  pays: Pays[]
-  submitted = false
-  userForm: FormGroup
-  idUser: number = 0
+  users: User[] = [];
 
-  currentFonction: {} = {}
-  currentIndex = -1
+  user: User;
+  pays: Pays[];
 
-  page = 1
-  count = 0
-  pageSize = 6
-  pageSizes = [3, 6, 9]
+  submitted = false;
+  userForm: FormGroup;
 
-  searchTerm: string = ''
+  idUser = 0;
 
-  sortColumn = ''
-  sortDirection = 'asc'
+  currentFonction: {} = {};
+  currentIndex = -1;
 
-  private destroy$ = new Subject<void>()
+  constructor(
+    private formBuilder: FormBuilder,
+    private userService: UserService,
+    private toastrService: ToastrService,
+    public userRoleService: UserRoleService,
+    dataService: DataService,
+    private paysService: PaysService,
+    private router: Router,
+    private activatedRoute: ActivatedRoute
+  ) {
 
-  constructor(private formBuilder: FormBuilder, private userService: UserService, private toastrService: ToastrService,
-              public userRoleService: UserRoleService, private dataService: DataService,
-              private paysService: PaysService, private router: Router, private activatedRoute: ActivatedRoute) { }
+    super(dataService);
 
-  ngOnInit(): void {
-    this.getIsUpdateProcessFromDataService()
-    this.getAllUser()
-    this.getUserRolesFromDataService()
-    this.initUserForm()
   }
 
-  getAllPays(){
+  override ngOnInit(): void {
+    super.ngOnInit();
+    this.getAllUser();
+    this.initUserForm();
+
+  }
+
+  getAllPays() {
     this.paysService.getAll().subscribe({
-      next:paysFromApi => {
+      next: paysFromApi => {
         this.pays = paysFromApi
       },
-      error:error => console.log(error)
+      error: error => console.log(error)
     })
   }
 
-  initUserForm(){
+  initUserForm() {
     this.getAllPays()
 
     this.userForm = this.formBuilder.group({
@@ -96,7 +95,7 @@ export class UserComponent {
     }
   }
 
-  saveUser(){
+  saveUser() {
     const userFormValues = this.userForm.value
     const isUpdate = this.localIsUpdateProcess
     const userObject = new UserDto(isUpdate ? this.idUser : null, userFormValues['titre'], userFormValues['nomUser'],
@@ -127,11 +126,22 @@ export class UserComponent {
   updateUser(idUser: number) {
     const selectedUser = this.users.find(u => u.id === idUser)
     if (selectedUser) {
-      this.userForm.patchValue({ titre: selectedUser.titre, nomUser: selectedUser.nom,
-        prenomUser: selectedUser.prenom, dateNaissance: selectedUser.dateNaissance,
-        adresse: selectedUser.adresse, pays: selectedUser.pays.id, ville: selectedUser.ville, codePostal: selectedUser.codePostal,
-        email: selectedUser.email, telephone: selectedUser.telephone, username: selectedUser.username,
-        password: selectedUser.password, confirmPassword: selectedUser.password, photo: selectedUser.photo});
+      this.userForm.patchValue({
+        titre: selectedUser.titre,
+        nomUser: selectedUser.nom,
+        prenomUser: selectedUser.prenom,
+        dateNaissance: selectedUser.dateNaissance,
+        adresse: selectedUser.adresse,
+        pays: selectedUser.pays.id,
+        ville: selectedUser.ville,
+        codePostal: selectedUser.codePostal,
+        email: selectedUser.email,
+        telephone: selectedUser.telephone,
+        username: selectedUser.username,
+        password: selectedUser.password,
+        confirmPassword: selectedUser.password,
+        photo: selectedUser.photo
+      });
     }
 
     this.dataService.setIsUpdateProcess(true);
@@ -145,7 +155,7 @@ export class UserComponent {
     })
   }
 
-  submitUserForm(){
+  submitUserForm() {
     this.submitted = true
     this.saveUser()
   }
@@ -156,12 +166,12 @@ export class UserComponent {
       (this.userForm.get('confirmPassword')?.dirty || this.userForm.get('confirmPassword')?.touched);
   }
 
-  getAllUser(){
+  getAllUser() {
     this.userService.getAll().subscribe({
-      next:usersFromApi => {
+      next: usersFromApi => {
         this.users = usersFromApi
       },
-      error:error => console.log(error)
+      error: error => console.log(error)
     })
   }
 
@@ -210,67 +220,8 @@ export class UserComponent {
     this.router.navigate(['app/home'])
   }
 
-  getIsUpdateProcessFromDataService(): void {
-    this.dataService.isUpdateProcess$.subscribe(isUpdateProcess => {
-      this.localIsUpdateProcess = isUpdateProcess
-    })
-  }
-
-  getUserRolesFromDataService(): void {
-    this.dataService.userRoles$.pipe(takeUntil(this.destroy$)).subscribe(userRoles => {
-      this.localUserRoles = userRoles
-    })
-  }
-
-  getRequestParams(page: number, pageSize: number): any {
-    let params: any = {};
-
-    if (page) {
-      params['page'] = page - 1;
-    }
-
-    if (pageSize) {
-      params['size'] = pageSize;
-    }
-
-    return params;
-  }
-
-  handlePageChange(event: number): void {
-    this.page = event;
-    this.getAllUser();
-  }
-
-  handlePageSizeChange(event: any): void {
-    this.pageSize = event.target.value;
-    this.page = 1;
-    this.getAllUser();
-  }
-
-  refreshList(): void {
-    this.getAllUser();
-    this.currentFonction = {};
-    this.currentIndex = -1;
-  }
-
-  sortBy(column: string) {
-    if (this.sortColumn === column) {
-      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
-    } else {
-      this.sortColumn = column;
-      this.sortDirection = 'asc';
-    }
-
-    this.users.sort((a, b) => {
-      const valA = a[column]?.toString().toLowerCase() || '';
-      const valB = b[column]?.toString().toLowerCase() || '';
-
-      if (this.sortDirection === 'asc') {
-        return valA.localeCompare(valB);
-      } else {
-        return valB.localeCompare(valA);
-      }
-    });
+  sortBy(column: keyof User): void {
+    this.sortData(this.users, column);
   }
 
   /**
@@ -290,6 +241,10 @@ export class UserComponent {
   hasError(controlName: string, errorName: string): boolean {
     return this.isInvalid(controlName) &&
       !!this.userForm.get(controlName)?.hasError(errorName);
+  }
+
+  protected loadData(): void {
+    this.getAllUser();
   }
 
 }

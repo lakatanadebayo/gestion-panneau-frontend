@@ -1,26 +1,22 @@
-import {Component} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {Pays} from "../../entity/Pays";
-import {FormBuilder} from "@angular/forms";
-import {finalize, Subject, takeUntil} from "rxjs";
+import {finalize} from "rxjs";
 import {ToastrService} from "ngx-toastr";
 import {DataService} from "../../service/data/data.service";
 import {PaysService} from "../../service/pays/pays.service";
-import {ActivatedRoute, Router} from "@angular/router";
 import {Proprietaire} from "../../entity/Proprietaire";
 import {ProprietaireService} from "../../service/proprietaire/proprietaire.service";
-import {UserRole} from "../../entity/UserRole";
 import {UserRoleService} from "../../service/user-role/user-role.service";
+import {BaseComponent} from "../base/base.component";
+import {NavigationService} from "../../service/navigation/navigation.service";
 
 @Component({
   selector: 'app-proprietaire-list',
   templateUrl: './proprietaire-list.component.html',
   styleUrl: './proprietaire-list.component.scss'
 })
-export class ProprietaireListComponent {
+export class ProprietaireListComponent extends BaseComponent implements OnInit {
 
-  localIsUpdateProcess: boolean
-  localAuthStatus: boolean = false
-  localUserRoles: UserRole[] = []
   proprietaire: Proprietaire
   proprietaires: Proprietaire[]
   pays: Pays[]
@@ -29,26 +25,20 @@ export class ProprietaireListComponent {
   currentFonction: {} = {}
   currentIndex = -1
 
-  page = 1
-  count = 0
-  pageSize = 6
-  pageSizes = [3, 6, 9]
+  constructor(
+    private proprietaireService: ProprietaireService,
+    public userRoleService: UserRoleService,
+    dataService: DataService,
+    private navigationService: NavigationService,
+    private toastrService: ToastrService,
+    private paysService: PaysService
+  ) {
+    super(dataService);
+  }
 
-  searchTerm: string = ''
-
-  sortColumn = ''
-  sortDirection = 'asc'
-
-  private destroy$ = new Subject<void>()
-
-  constructor(private formBuilder: FormBuilder, private proprietaireService: ProprietaireService, private toastrService: ToastrService,
-              public userRoleService: UserRoleService, private dataService: DataService,
-              private paysService: PaysService, private router: Router, private activatedRoute: ActivatedRoute) { }
-
-  ngOnInit(): void {
-    this.getIsUpdateProcessFromDataService()
+  override ngOnInit(): void {
+    super.ngOnInit();
     this.getAllProprietaire()
-    this.getUserRolesFromDataService()
   }
 
   getAllPays(){
@@ -111,50 +101,7 @@ export class ProprietaireListComponent {
 
   home() {
     this.dataService.setIsUpdateProcess(false)
-    this.router.navigate(['app/home'])
-  }
-
-  getIsUpdateProcessFromDataService(): void {
-    this.dataService.isUpdateProcess$.subscribe(isUpdateProcess => {
-      this.localIsUpdateProcess = isUpdateProcess
-    })
-  }
-
-  getUserRolesFromDataService(): void {
-    this.dataService.userRoles$.pipe(takeUntil(this.destroy$)).subscribe(userRoles => {
-      this.localUserRoles = userRoles
-    })
-  }
-
-  getRequestParams(page: number, pageSize: number): any {
-    let params: any = {};
-
-    if (page) {
-      params['page'] = page - 1;
-    }
-
-    if (pageSize) {
-      params['size'] = pageSize;
-    }
-
-    return params;
-  }
-
-  handlePageChange(event: number): void {
-    this.page = event;
-    this.getAllProprietaire();
-  }
-
-  handlePageSizeChange(event: any): void {
-    this.pageSize = event.target.value;
-    this.page = 1;
-    this.getAllProprietaire();
-  }
-
-  refreshList(): void {
-    this.getAllProprietaire();
-    this.currentFonction = {};
-    this.currentIndex = -1;
+    this.navigationService.home()
   }
 
   sortBy(column: string) {
@@ -175,6 +122,10 @@ export class ProprietaireListComponent {
         return valB.localeCompare(valA);
       }
     });
+  }
+
+  protected loadData(): void {
+    this.getAllProprietaire()
   }
 
 }

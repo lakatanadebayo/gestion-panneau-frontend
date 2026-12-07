@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
 import {Panneau} from "../../entity/Panneau";
 import {Proprietaire} from "../../entity/Proprietaire";
@@ -9,19 +9,16 @@ import {ProprietaireService} from "../../service/proprietaire/proprietaire.servi
 import {finalize, Subject, takeUntil} from "rxjs";
 import {PanneauDto} from "../../entity/PanneauDto";
 import {NavigationService} from "../../service/navigation/navigation.service";
-import {UserRole} from "../../entity/UserRole";
 import {UserRoleService} from "../../service/user-role/user-role.service";
+import {BaseComponent} from "../base/base.component";
 
 @Component({
   selector: 'app-panneau',
   templateUrl: './panneau.component.html',
   styleUrl: './panneau.component.scss'
 })
-export class PanneauComponent {
+export class PanneauComponent extends BaseComponent implements OnInit {
 
-  localIsUpdateProcess: boolean
-  localAuthStatus: boolean = false
-  localUserRoles: UserRole[] = []
   panneau: Panneau
   panneaux: Panneau[]
   proprietaires: Proprietaire[]
@@ -32,26 +29,21 @@ export class PanneauComponent {
   currentFonction: {} = {}
   currentIndex = -1
 
-  page = 1
-  count = 0
-  pageSize = 6
-  pageSizes = [3, 6, 9]
+  constructor(
+    private formBuilder: FormBuilder,
+    private panneauService: PanneauService,
+    private proprietaireService: ProprietaireService,
+    public userRoleService: UserRoleService,
+    dataService: DataService,
+    private navigationService: NavigationService,
+    private toastrService: ToastrService
+  ) {
+    super(dataService);
+  }
 
-  searchTerm: string = ''
-
-  sortColumn = ''
-  sortDirection = 'asc'
-
-  private destroy$ = new Subject<void>()
-
-  constructor(private formBuilder: FormBuilder, private panneauService: PanneauService, private proprietaireService: ProprietaireService,
-              public userRoleService: UserRoleService, private dataService: DataService,
-              private navigationService: NavigationService, private toastrService: ToastrService) { }
-
-  ngOnInit(): void {
-    this.getPanneaux()
-    this.getUserRolesFromDataService()
-    this.getIsUpdateProcessFromDataService()
+  override ngOnInit(): void {
+    super.ngOnInit();
+    this.loadData();
     this.initPanneauForm()
   }
 
@@ -70,18 +62,6 @@ export class PanneauComponent {
         this.proprietaires = proprietairesFromApi
       },
       error:error => console.log(error)
-    })
-  }
-
-  getIsUpdateProcessFromDataService(): void {
-    this.dataService.isUpdateProcess$.subscribe(isUpdateProcess => {
-      this.localIsUpdateProcess = isUpdateProcess
-    })
-  }
-
-  getUserRolesFromDataService(): void {
-    this.dataService.userRoles$.pipe(takeUntil(this.destroy$)).subscribe(userRoles => {
-      this.localUserRoles = userRoles
     })
   }
 
@@ -171,40 +151,6 @@ export class PanneauComponent {
     this.save()
   }
 
-  /**
-   * Gestion de la pagination et du filtrage
-   */
-  getRequestParams(page: number, pageSize: number): any {
-    let params: any = {};
-
-    if (page) {
-      params['page'] = page - 1;
-    }
-
-    if (pageSize) {
-      params['size'] = pageSize;
-    }
-
-    return params;
-  }
-
-  handlePageChange(event: number): void {
-    this.page = event;
-    this.getPanneaux();
-  }
-
-  handlePageSizeChange(event: any): void {
-    this.pageSize = event.target.value;
-    this.page = 1;
-    this.getPanneaux();
-  }
-
-  refreshList(): void {
-    this.getPanneaux();
-    this.currentFonction = {};
-    this.currentIndex = -1;
-  }
-
   sortBy(column: string) {
     if (this.sortColumn === column) {
       this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
@@ -243,6 +189,10 @@ export class PanneauComponent {
   home() {
     this.dataService.setIsUpdateProcess(false)
     this.navigationService.home()
+  }
+
+  protected loadData(): void {
+    this.getPanneaux();
   }
 
 }

@@ -1,10 +1,8 @@
 import {Injectable} from '@angular/core';
 import {BehaviorSubject} from "rxjs";
-import {User} from "../../entity/User";
-import {Role} from "../../entity/Role";
 import {Client} from "../../entity/Client";
 import {Proprietaire} from "../../entity/Proprietaire";
-import {UserRole} from "../../entity/UserRole";
+import {UserDto} from "../../entity/UserDto";
 
 @Injectable({
   providedIn: 'root'
@@ -20,8 +18,8 @@ export class DataService {
   private username = new BehaviorSubject<string>('test');
   username$ = this.username.asObservable();
 
-  private user = new BehaviorSubject<User | null>(null);
-  user$ = this.user.asObservable();
+  private userDto = new BehaviorSubject<UserDto | null>(null);
+  user$ = this.userDto.asObservable();
 
   private client = new BehaviorSubject<Client | null>(null);
   client$ = this.client.asObservable();
@@ -29,7 +27,7 @@ export class DataService {
   private proprietaire = new BehaviorSubject<Proprietaire | null>(null);
   proprietaire$ = this.proprietaire.asObservable();
 
-  private userRoles = new BehaviorSubject<UserRole[]>([]);
+  private userRoles = new BehaviorSubject<string[]>([]);
   userRoles$ = this.userRoles.asObservable();
 
   setIsUpdateProcess(isUpdateProcess: boolean) {
@@ -44,8 +42,8 @@ export class DataService {
     this.username.next(username);
   }
 
-  setUser(user: User | null) {
-    this.user.next(user);
+  setUser(userDto: UserDto | null) {
+    this.userDto.next(userDto);
   }
 
   setClient(client: Client | null) {
@@ -56,7 +54,7 @@ export class DataService {
     this.proprietaire.next(proprietaire);
   }
 
-  setUserRoles(userRoles: UserRole[]) {
+  setUserRoles(userRoles: string[]) {
     this.userRoles.next(userRoles);
   }
 }

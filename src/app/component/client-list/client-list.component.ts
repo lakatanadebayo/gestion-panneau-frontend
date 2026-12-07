@@ -1,26 +1,22 @@
-import {Component} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {Pays} from "../../entity/Pays";
-import {FormBuilder} from "@angular/forms";
-import {finalize, Subject, takeUntil} from "rxjs";
+import {finalize} from "rxjs";
 import {ToastrService} from "ngx-toastr";
 import {DataService} from "../../service/data/data.service";
 import {PaysService} from "../../service/pays/pays.service";
-import {ActivatedRoute, Router} from "@angular/router";
+import {Router} from "@angular/router";
 import {Client} from "../../entity/Client";
 import {ClientService} from "../../service/client/client.service";
-import {UserRole} from "../../entity/UserRole";
 import {UserRoleService} from "../../service/user-role/user-role.service";
+import {BaseComponent} from "../base/base.component";
 
 @Component({
   selector: 'app-client-list',
   templateUrl: './client-list.component.html',
   styleUrl: './client-list.component.scss'
 })
-export class ClientListComponent {
+export class ClientListComponent extends BaseComponent implements OnInit {
 
-  localIsUpdateProcess: boolean
-  localAuthStatus: boolean = false
-  localUserRoles: UserRole[] = []
   client: Client
   clients: Client[]
   pays: Pays[]
@@ -29,43 +25,37 @@ export class ClientListComponent {
   currentFonction: {} = {}
   currentIndex = -1
 
-  page = 1
-  count = 0
-  pageSize = 6
-  pageSizes = [3, 6, 9]
-
-  searchTerm: string = ''
-
-  sortColumn = ''
-  sortDirection = 'asc'
-
-  private destroy$ = new Subject<void>()
-
-  constructor(private formBuilder: FormBuilder, private clientService: ClientService, private toastrService: ToastrService,
-              public userRoleService: UserRoleService, private dataService: DataService, private paysService: PaysService,
-              private router: Router, private activatedRoute: ActivatedRoute) { }
-
-  ngOnInit(): void {
-    this.getIsUpdateProcessFromDataService()
-    this.getAllClient()
-    this.getUserRolesFromDataService()
+  constructor(
+    private clientService: ClientService,
+    private toastrService: ToastrService,
+    public userRoleService: UserRoleService,
+    dataService: DataService,
+    private paysService: PaysService,
+    private router: Router
+  ) {
+    super(dataService);
   }
 
-  getAllPays(){
+  override ngOnInit(): void {
+    super.ngOnInit();
+    this.getAllClient()
+  }
+
+  getAllPays() {
     this.paysService.getAll().subscribe({
-      next:paysFromApi => {
+      next: paysFromApi => {
         this.pays = paysFromApi
       },
-      error:error => console.log(error)
+      error: error => console.log(error)
     })
   }
 
-  getAllClient(){
+  getAllClient() {
     this.clientService.getAll().subscribe({
-      next:clientsFromApi => {
+      next: clientsFromApi => {
         this.clients = clientsFromApi
       },
-      error:error => console.log(error)
+      error: error => console.log(error)
     })
   }
 
@@ -114,49 +104,6 @@ export class ClientListComponent {
     this.router.navigate(['app/home'])
   }
 
-  getIsUpdateProcessFromDataService(): void {
-    this.dataService.isUpdateProcess$.subscribe(isUpdateProcess => {
-      this.localIsUpdateProcess = isUpdateProcess
-    })
-  }
-
-  getUserRolesFromDataService(): void {
-    this.dataService.userRoles$.pipe(takeUntil(this.destroy$)).subscribe(userRoles => {
-      this.localUserRoles = userRoles
-    })
-  }
-
-  getRequestParams(page: number, pageSize: number): any {
-    let params: any = {};
-
-    if (page) {
-      params['page'] = page - 1;
-    }
-
-    if (pageSize) {
-      params['size'] = pageSize;
-    }
-
-    return params;
-  }
-
-  handlePageChange(event: number): void {
-    this.page = event;
-    this.getAllClient();
-  }
-
-  handlePageSizeChange(event: any): void {
-    this.pageSize = event.target.value;
-    this.page = 1;
-    this.getAllClient();
-  }
-
-  refreshList(): void {
-    this.getAllClient();
-    this.currentFonction = {};
-    this.currentIndex = -1;
-  }
-
   sortBy(column: string) {
     if (this.sortColumn === column) {
       this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
@@ -175,6 +122,10 @@ export class ClientListComponent {
         return valB.localeCompare(valA);
       }
     });
+  }
+
+  protected loadData(): void {
+    this.getAllClient()
   }
 
 }

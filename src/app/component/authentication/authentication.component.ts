@@ -1,6 +1,5 @@
 import {Component, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {UserService} from "../../service/user/user.service";
 import {DataService} from "../../service/data/data.service";
 import {LoginRequest} from "../../entity/LoginRequest";
 import {User} from "../../entity/User";
@@ -12,6 +11,9 @@ import {Client} from "../../entity/Client";
 import {Proprietaire} from "../../entity/Proprietaire";
 import {catchError, forkJoin, of, switchMap, tap, throwError} from "rxjs";
 import {UserId} from "../../entity/UserId";
+import {HttpErrorResponse} from "@angular/common/http";
+import {LoginResponse} from "../../entity/LoginResponse";
+import {UserDto} from "../../entity/UserDto";
 
 @Component({
   selector: 'app-authentication',
@@ -20,22 +22,32 @@ import {UserId} from "../../entity/UserId";
 })
 export class AuthenticationComponent implements OnInit {
 
-  authenticationErrorMessage: string
-  authenticationForm: FormGroup
-  submitted= false
-  user: User
-  client: Client
-  proprietaire: Proprietaire
-  isAuthenticated: boolean = true
+  authenticationErrorMessage = '';
+  authenticationForm!: FormGroup;
 
-  constructor(private formBuilder: FormBuilder, private userService: UserService, private clientService: ClientService,
-              private proprietaireService: ProprietaireService, private authenticationService: AuthenticationService,
-              private navigationService: NavigationService, private dataService: DataService) { }
+  submitted = false;
+  isAuthenticated = false;
+  isLoading = false;
+
+  user: User | null = null;
+  userDto: UserDto | null = null;
+  client: Client | null = null;
+  proprietaire: Proprietaire | null = null;
+
+  constructor(
+    private formBuilder: FormBuilder,
+    private clientService: ClientService,
+    private proprietaireService: ProprietaireService,
+    private authenticationService: AuthenticationService,
+    private navigationService: NavigationService,
+    private dataService: DataService
+  ) {}
 
   ngOnInit(): void {
+
     this.authenticationForm = this.formBuilder.group({
-      username: ['', [Validators.required]],
-      password: ['', [Validators.required]]
+      username: ['', Validators.required],
+      password: ['', Validators.required]
     });
 
     this.dataService.authStatus$.subscribe(authStatus => {
@@ -43,102 +55,122 @@ export class AuthenticationComponent implements OnInit {
     });
   }
 
-  submitAuthenticationForm(){
-    this.submitted = true
-    this.login()
+  submitAuthenticationForm(): void {
+    this.submitted = true;
+    this.login();
   }
 
   login(): void {
 
-    if (this.authenticationForm.invalid) {
+    if (this.authenticationForm.invalid || this.isLoading) {
       this.authenticationForm.markAllAsTouched();
       return;
     }
 
-    const { username, password } = this.authenticationForm.getRawValue();
+    this.isLoading = true;
+    this.authenticationErrorMessage = '';
 
-    const loginRequest = new LoginRequest(username.trim(), password);
+    const { username, password } =
+      this.authenticationForm.getRawValue();
+
+    const loginRequest = new LoginRequest(
+      username.trim(),
+      password
+    );
 
     this.authenticationService.login(loginRequest).pipe(
 
-      // Récupération du token
-      tap(response => {
-        localStorage.setItem('token', response.token);
+      // 1. Récupération des informations renvoyées par Spring Boot
+      tap((response: LoginResponse) => {
+
+        this.userDto = response.userDto;
+
+        this.dataService.setUser(response.userDto);
+
+        // Les autorités sont déjà fournies par Spring Security.
+        this.dataService.setUserRoles(response.authorities);
       }),
 
-      // Récupération des informations utilisateur
-      switchMap(() => this.userService.login(loginRequest)),
+      // 2. Récupération du client et du propriétaire
+      switchMap((response: LoginResponse) => {
 
-      // Récupération de l'utilisateur puis de ses rôles
-      switchMap(user => {
+        const user = response.userDto;
 
         if (!user?.id) {
-          return throwError(() => new Error('Utilisateur introuvable.'));
+          return throwError(
+            () => new Error('Utilisateur introuvable.')
+          );
         }
-
-        this.user = user;
-        this.dataService.setUser(user);
 
         const userId = new UserId(user.id);
 
         return forkJoin({
-          roles: this.userService.getUserRole(user.id).pipe(
-            catchError(() => of([]))
-          ),
+
           client: this.clientService.getByUserId(userId).pipe(
             catchError(() => of(null))
           ),
+
           proprietaire: this.proprietaireService.getByUserId(userId).pipe(
             catchError(() => of(null))
           )
+
         });
       })
 
     ).subscribe({
 
-      next: ({ roles, client, proprietaire }) => {
-
-        console.log('Rôles utilisateur :', roles);
+      next: ({ client, proprietaire }) => {
 
         this.client = client;
         this.proprietaire = proprietaire;
 
-        this.dataService.setUserRoles(roles);
         this.dataService.setClient(client);
         this.dataService.setProprietaire(proprietaire);
 
-        // Authentification réussie
+        // 3. Authentification réussie
         this.dataService.setAuthStatus(true);
+
+        this.isLoading = false;
 
         this.home();
       },
 
-      error: error => {
+      error: (error: HttpErrorResponse | Error) => {
 
         console.error('Erreur authentification :', error);
 
-        this.handleAuthFailure(
-          error.error?.message ||
-          error.message ||
-          'Échec de connexion.'
-        );
+        const message = error instanceof HttpErrorResponse
+          ? error.error?.message || 'Échec de connexion.'
+          : error.message || 'Échec de connexion.';
+
+        this.handleAuthFailure(message);
       }
 
     });
   }
 
-  home() {
-    this.navigationService.home()
+  home(): void {
+    this.navigationService.home();
   }
 
   private handleAuthFailure(message: string): void {
+
     localStorage.removeItem('token');
+
     this.authenticationErrorMessage = message;
+
+    this.user = null;
+    this.client = null;
+    this.proprietaire = null;
+
     this.dataService.setUser(null);
     this.dataService.setUserRoles([]);
     this.dataService.setClient(null);
     this.dataService.setProprietaire(null);
     this.dataService.setAuthStatus(false);
+
+    this.isLoading = false;
+
     this.navigationService.authentication();
   }
 

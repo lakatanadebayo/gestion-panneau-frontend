@@ -1,7 +1,6 @@
-import {Component} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {User} from "../../entity/User";
 import {FormArray, FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {Subject, takeUntil} from "rxjs";
 import {UserService} from "../../service/user/user.service";
 import {ToastrService} from "ngx-toastr";
 import {DataService} from "../../service/data/data.service";
@@ -13,40 +12,43 @@ import {LocationDto} from "../../entity/LocationDto";
 import {LocationService} from "../../service/location/location.service";
 import {NavigationService} from "../../service/navigation/navigation.service";
 import {LocationPanneauDto} from "../../entity/LocationPanneauDto";
-import {UserRole} from "../../entity/UserRole";
 import {UserRoleService} from "../../service/user-role/user-role.service";
+import {BaseComponent} from "../base/base.component";
+import {takeUntil} from "rxjs";
 
 @Component({
   selector: 'app-location',
   templateUrl: './location.component.html',
   styleUrl: './location.component.scss'
 })
-export class LocationComponent {
+export class LocationComponent extends BaseComponent implements OnInit{
 
-  localIsUpdateProcess: boolean
-  localAuthStatus: boolean = false
-  localUserRoles: UserRole[] = []
-  localClient: Client | null
-  user: User
-  panneaux: Panneau[]
-  clients: Client[]
-  submitted = false
-  locationForm: FormGroup
+  localClient: Client | null = null;
+  user: User;
+  panneaux: Panneau[];
+  clients: Client[];
+  submitted = false;
+  locationForm: FormGroup;
 
-  private destroy$ = new Subject<void>()
+  constructor(
+    private formBuilder: FormBuilder,
+    private userService: UserService,
+    private toastrService: ToastrService,
+    public userRoleService: UserRoleService,
+    dataService: DataService,
+    private clientService: ClientService,
+    private panneauService: PanneauService,
+    private locationService: LocationService,
+    private navigationService: NavigationService
+  ) {
+    super(dataService);
+  }
 
-  constructor(private formBuilder: FormBuilder, private userService: UserService, private toastrService: ToastrService,
-              public userRoleService: UserRoleService, private dataService: DataService,
-              private clientService: ClientService, private panneauService: PanneauService,
-              private locationService: LocationService, private navigationService: NavigationService) { }
-
-  ngOnInit(): void {
-    this.getIsUpdateProcessFromDataService()
-    this.getClients()
-    this.getPanneaux()
-    this.initLocationForm()
-    this.getUserRolesFromDataService()
-    this.getClientFromDataService()
+  override ngOnInit(): void {
+    super.ngOnInit();
+    this.loadData();
+    this.initLocationForm();
+    this.getClientFromDataService();
   }
 
   getClients(){
@@ -59,9 +61,11 @@ export class LocationComponent {
   }
 
   getClientFromDataService(): void {
-    this.dataService.client$.subscribe(client => {
-      this.localClient = client
-    })
+    this.dataService.client$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(client => {
+        this.localClient = client;
+      });
   }
 
   getPanneaux(){
@@ -122,18 +126,6 @@ export class LocationComponent {
   home() {
     this.dataService.setIsUpdateProcess(false)
     this.navigationService.home()
-  }
-
-  getIsUpdateProcessFromDataService(): void {
-    this.dataService.isUpdateProcess$.subscribe(isUpdateProcess => {
-      this.localIsUpdateProcess = isUpdateProcess
-    })
-  }
-
-  getUserRolesFromDataService(): void {
-    this.dataService.userRoles$.pipe(takeUntil(this.destroy$)).subscribe(userRoles => {
-      this.localUserRoles = userRoles
-    })
   }
 
   isCompteClient(){
@@ -216,10 +208,13 @@ export class LocationComponent {
 
   resetLocationForm(): void {
     this.locationForm.reset();
-
     this.locationPanneaux.clear();
-
     this.addLocationPanneau();
+  }
+
+  protected loadData(): void {
+    this.getClients();
+    this.getPanneaux();
   }
 
 }

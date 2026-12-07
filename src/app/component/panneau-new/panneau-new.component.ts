@@ -1,8 +1,7 @@
-import {Component} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
 import {Panneau} from "../../entity/Panneau";
 import {Proprietaire} from "../../entity/Proprietaire";
-import {Subject, takeUntil} from "rxjs";
 import {PanneauService} from "../../service/panneau/panneau.service";
 import {ProprietaireService} from "../../service/proprietaire/proprietaire.service";
 import {DataService} from "../../service/data/data.service";
@@ -11,41 +10,55 @@ import {ToastrService} from "ngx-toastr";
 import {PanneauDto} from "../../entity/PanneauDto";
 import {Pays} from "../../entity/Pays";
 import {PaysService} from "../../service/pays/pays.service";
-import {UserRole} from "../../entity/UserRole";
 import {UserRoleService} from "../../service/user-role/user-role.service";
+import {BaseComponent} from "../base/base.component";
 
 @Component({
   selector: 'app-panneau-new',
   templateUrl: './panneau-new.component.html',
   styleUrl: './panneau-new.component.scss'
 })
-export class PanneauNewComponent {
+export class PanneauNewComponent extends BaseComponent implements OnInit {
 
-  localIsUpdateProcess: boolean
-  localAuthStatus: boolean = false
-  localUserRoles: UserRole[] = []
-  localPropretaire: Proprietaire | null
-  panneau: Panneau
-  panneaux: Panneau[]
-  proprietaires: Proprietaire[]
-  pays: Pays[]
-  submitted = false
-  panneauForm: FormGroup
-  idPanneau: any
+  localPropretaire: Proprietaire | null = null;
 
-  private destroy$ = new Subject<void>()
+  panneau: Panneau;
+  panneaux: Panneau[] = [];
+  proprietaires: Proprietaire[];
+  pays: Pays[];
 
-  constructor(private formBuilder: FormBuilder, private panneauService: PanneauService, private proprietaireService: ProprietaireService,
-              public userRoleService: UserRoleService, private dataService: DataService,
-              private navigationService: NavigationService, private toastrService: ToastrService, private paysService: PaysService,) {
+  submitted = false;
+  panneauForm: FormGroup;
+
+  idPanneau: any;
+
+  constructor(
+    private formBuilder: FormBuilder,
+    private panneauService: PanneauService,
+    private proprietaireService: ProprietaireService,
+    public userRoleService: UserRoleService,
+    dataService: DataService,
+    private navigationService: NavigationService,
+    private toastrService: ToastrService,
+    private paysService: PaysService
+  ) {
+
+    super(dataService);
+
   }
 
-  ngOnInit(): void {
-    this.getPanneaux()
-    this.getUserRolesFromDataService()
-    this.getIsUpdateProcessFromDataService()
-    this.initPanneauForm()
-    this.getProprietaireFromDataService()
+  override ngOnInit(): void {
+
+    super.ngOnInit();
+
+    this.getPanneaux();
+    this.initPanneauForm();
+    this.getProprietaireFromDataService();
+
+  }
+
+  protected override loadData(): void {
+    this.getPanneaux();
   }
 
   getPanneaux() {
@@ -72,18 +85,6 @@ export class PanneauNewComponent {
         this.pays = paysFromApi
       },
       error: error => console.log(error)
-    })
-  }
-
-  getIsUpdateProcessFromDataService(): void {
-    this.dataService.isUpdateProcess$.subscribe(isUpdateProcess => {
-      this.localIsUpdateProcess = isUpdateProcess
-    })
-  }
-
-  getUserRolesFromDataService(): void {
-    this.dataService.userRoles$.pipe(takeUntil(this.destroy$)).subscribe(userRoles => {
-      this.localUserRoles = userRoles
     })
   }
 
@@ -202,7 +203,6 @@ export class PanneauNewComponent {
       control.hasError(errorName) &&
       (control.touched || this.submitted);
   }
-
 
   home() {
     this.dataService.setIsUpdateProcess(false)
