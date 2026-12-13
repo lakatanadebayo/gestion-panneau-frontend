@@ -101,19 +101,26 @@
             </small>
           </div>
 
-          <!-- VILLE -->
+          <!-- SOUS-PREFECTURE -->
           <div class="col-12 col-lg-4">
-            <label class="form-label">Ville</label>
+            <label class="form-label">Sous-préfecture</label>
 
             <div class="input-group">
               <span class="input-group-text">
                 <i class="fa fa-map-marker-alt"></i>
               </span>
 
-              <input type="text"
-                     class="form-control"
-                     formControlName="ville"
-                     placeholder="Toutes les villes">
+              <select id="idSp"
+                      class="form-select"
+                      formControlName="idSp">
+
+                <option value="">Sélectionner une sous-préfecture</option>
+
+                <option *ngFor="let sp of sousPrefectures" [ngValue]="sp.id">
+                  {{ sp.nomSp }}
+                </option>
+
+              </select>
             </div>
           </div>
 
@@ -195,7 +202,7 @@
                   </h6>
 
                   <small class="text-muted">
-                    {{ panneau.ville }}
+                    {{ panneau.sousPrefecture.nomSp }}
                   </small>
 
                   <div class="mt-3">
@@ -295,7 +302,7 @@
                 {{ item.panneau.adresse }}
               </div>
               <small class="text-muted">
-                {{ item.panneau.ville }}
+                {{ item.panneau.sousPrefecture.nomSp }}
               </small>
             </td>
 

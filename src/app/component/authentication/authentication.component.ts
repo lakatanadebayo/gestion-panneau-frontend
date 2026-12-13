@@ -28,6 +28,8 @@ export class AuthenticationComponent implements OnInit {
   submitted = false;
   isAuthenticated = false;
   isLoading = false;
+  showPassword = false;
+  rememberMe = false;
 
   user: User | null = null;
   userDto: UserDto | null = null;
@@ -53,11 +55,16 @@ export class AuthenticationComponent implements OnInit {
     this.dataService.authStatus$.subscribe(authStatus => {
       this.isAuthenticated = authStatus;
     });
+
   }
 
   submitAuthenticationForm(): void {
     this.submitted = true;
     this.login();
+  }
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
   }
 
   login(): void {

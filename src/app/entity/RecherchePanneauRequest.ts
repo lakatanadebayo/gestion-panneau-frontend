@@ -1,6 +1,6 @@
 export class RecherchePanneauRequest {
   constructor(
-    public ville: string,
+    public idSp: any,
     public dateDebut: string,
     public dateFin: string
   ) {

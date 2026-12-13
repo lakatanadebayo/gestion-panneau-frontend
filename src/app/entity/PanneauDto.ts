@@ -2,7 +2,7 @@ export class PanneauDto {
   constructor(
     public id: any,
     public adresse: string,
-    public ville: string,
+    public idSp: string,
     public idPays: any,
     public prixUnitaire: number,
     public idProprietaire: any,

@@ -58,7 +58,7 @@
         <tr>
           <th class="text-center">N°</th>
           <th>Adresse</th>
-          <th>Ville</th>
+          <th>Sous-préfecture</th>
           <th>Pays</th>
           <th>Prix</th>
           <th (click)="sortBy('nom')" role="button">
@@ -90,9 +90,9 @@
             </div>
           </td>
 
-          <!-- VILLE -->
+          <!-- SOUS-PREFECTURE -->
           <td>
-            {{ p.ville }}
+            {{ p.sousPrefecture.nomSp }}
           </td>
 
           <!-- PAYS -->

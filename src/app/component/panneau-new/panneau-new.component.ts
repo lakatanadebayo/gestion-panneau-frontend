@@ -12,6 +12,8 @@ import {Pays} from "../../entity/Pays";
 import {PaysService} from "../../service/pays/pays.service";
 import {UserRoleService} from "../../service/user-role/user-role.service";
 import {BaseComponent} from "../base/base.component";
+import {SousPrefecture} from "../../entity/SousPrefecture";
+import {SousPrefectureService} from "../../service/sous-prefecture/sous-prefecture.service";
 
 @Component({
   selector: 'app-panneau-new',
@@ -25,6 +27,7 @@ export class PanneauNewComponent extends BaseComponent implements OnInit {
   panneau: Panneau;
   panneaux: Panneau[] = [];
   proprietaires: Proprietaire[];
+  sousPrefectures: SousPrefecture[]
   pays: Pays[];
 
   submitted = false;
@@ -37,6 +40,7 @@ export class PanneauNewComponent extends BaseComponent implements OnInit {
     private panneauService: PanneauService,
     private proprietaireService: ProprietaireService,
     public userRoleService: UserRoleService,
+    private sousPrefectureService: SousPrefectureService,
     dataService: DataService,
     private navigationService: NavigationService,
     private toastrService: ToastrService,
@@ -51,7 +55,7 @@ export class PanneauNewComponent extends BaseComponent implements OnInit {
 
     super.ngOnInit();
 
-    this.getPanneaux();
+    this.loadData();
     this.initPanneauForm();
     this.getProprietaireFromDataService();
 
@@ -59,6 +63,7 @@ export class PanneauNewComponent extends BaseComponent implements OnInit {
 
   protected override loadData(): void {
     this.getPanneaux();
+    this.getSousPrefecture();
   }
 
   getPanneaux() {
@@ -76,6 +81,15 @@ export class PanneauNewComponent extends BaseComponent implements OnInit {
         this.proprietaires = proprietairesFromApi
       },
       error: error => console.log(error)
+    })
+  }
+
+  getSousPrefecture(){
+    this.sousPrefectureService.getAll().subscribe({
+      next:sousPrefecturesFromApi => {
+        this.sousPrefectures = sousPrefecturesFromApi
+      },
+      error:error => console.log(error)
     })
   }
 
@@ -103,7 +117,7 @@ export class PanneauNewComponent extends BaseComponent implements OnInit {
     this.getAllPays()
     this.panneauForm = this.formBuilder.group({
       adresse: ['', [Validators.required]],
-      ville: ['', [Validators.required]],
+      idSp: ['', [Validators.required]],
       idPays: ['', [Validators.required]],
       prixUnitaire: ['', [Validators.required]]
     })
@@ -133,7 +147,7 @@ export class PanneauNewComponent extends BaseComponent implements OnInit {
     const panneauObject = new PanneauDto(
       isUpdate ? this.idPanneau : null,
       values.adresse,
-      values.ville,
+      values.idSp,
       values.idPays,
       values.prixUnitaire,
       this.localPropretaire.id
@@ -170,7 +184,7 @@ export class PanneauNewComponent extends BaseComponent implements OnInit {
     const selectedPanneau = this.panneaux.find(p => p.id === idPanneau)
     if (selectedPanneau) {
       this.panneauForm.patchValue({
-        adresse: selectedPanneau.adresse, ville: selectedPanneau.ville, idPays: selectedPanneau.pays.id,
+        adresse: selectedPanneau.adresse, idSp: selectedPanneau.sousPrefecture.id, idPays: selectedPanneau.pays.id,
         idProprietaire: selectedPanneau.proprietaire.id
       });
     }

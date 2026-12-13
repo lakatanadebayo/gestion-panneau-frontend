@@ -10,6 +10,8 @@ import {LocationPanneauDto} from "../../entity/LocationPanneauDto";
 import {Client} from "../../entity/Client";
 import {DataService} from "../../service/data/data.service";
 import {ToastrService} from "ngx-toastr";
+import {SousPrefecture} from "../../entity/SousPrefecture";
+import {SousPrefectureService} from "../../service/sous-prefecture/sous-prefecture.service";
 
 interface PanneauPanier {
   panneau: Panneau;
@@ -29,6 +31,8 @@ export class ReservationPanneauComponent implements OnInit {
 
   panneauxDisponibles: Panneau[] = [];
 
+  sousPrefectures: SousPrefecture[] = [];
+
   panier: PanneauPanier[] = [];
 
   localClient: Client | null = null;
@@ -39,11 +43,12 @@ export class ReservationPanneauComponent implements OnInit {
 
   messageErreur = '';
 
-  constructor(private fb: FormBuilder, private panneauService: PanneauService,
+  constructor(private fb: FormBuilder, private panneauService: PanneauService, private sousPrefectureService: SousPrefectureService,
               private locationService: LocationService, private toastrService: ToastrService, private dataService: DataService
   ) {}
 
   ngOnInit(): void {
+    this.getSousPrefecture()
     this.initialiserFormulaire()
     this.getClientFromDataService()
   }
@@ -51,6 +56,15 @@ export class ReservationPanneauComponent implements OnInit {
   getClientFromDataService(): void {
     this.dataService.client$.subscribe(client => {
       this.localClient = client
+    })
+  }
+
+  getSousPrefecture(){
+    this.sousPrefectureService.getAll().subscribe({
+      next:sousPrefecturesFromApi => {
+        this.sousPrefectures = sousPrefecturesFromApi
+      },
+      error:error => console.log(error)
     })
   }
 
@@ -62,7 +76,7 @@ export class ReservationPanneauComponent implements OnInit {
     this.rechercheForm = this.fb.group({
       dateDebut: ['', Validators.required],
       dateFin: ['', Validators.required],
-      ville: ['']
+      idSp: ['']
     }, {
       validators: this.dateRangeValidator
     });
@@ -101,15 +115,14 @@ export class ReservationPanneauComponent implements OnInit {
       return;
     }
 
-    const { dateDebut, dateFin, ville } = this.rechercheForm.getRawValue();
-    const recherchePanneauRequestObject = new RecherchePanneauRequest(ville?.trim() || null, dateDebut, dateFin);
+    const { dateDebut, dateFin, idSp } = this.rechercheForm.getRawValue();
+    const recherchePanneauRequestObject = new RecherchePanneauRequest(idSp?.trim() || null, dateDebut, dateFin);
 
     this.isLoading = true;
     this.rechercheEffectuee = false;
     this.messageErreur = '';
 
-    this.panneauService.getPanneauxDisponiblesParVille(recherchePanneauRequestObject)
-    //this.panneauService.getAll()
+    this.panneauService.getPanneauxDisponiblesParSousPrefecture(recherchePanneauRequestObject)
       .pipe(
         finalize(() => this.isLoading = false)
       )

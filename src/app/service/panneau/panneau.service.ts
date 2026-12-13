@@ -31,8 +31,8 @@ export class PanneauService {
     return this.httpClient.get(this.baseUrl+"/panneau/all")
   }
 
-  getPanneauxDisponiblesParVille(recherchePanneauRequest: RecherchePanneauRequest): Observable<any> {
-    return this.httpClient.post(this.baseUrl+"/panneau/disponible-par-ville", recherchePanneauRequest)
+  getPanneauxDisponiblesParSousPrefecture(recherchePanneauRequest: RecherchePanneauRequest): Observable<any> {
+    return this.httpClient.post(this.baseUrl+"/panneau/disponible-par-sous-prefecture", recherchePanneauRequest)
   }
 
   getById(id: any): Observable<any> {

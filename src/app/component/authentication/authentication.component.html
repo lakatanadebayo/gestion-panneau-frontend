@@ -1,55 +1,297 @@
-<!-- login.component.html -->
 <div class="login-container">
+
   <div class="login-card">
 
-    <div class="left-section">
+    <!-- SECTION GAUCHE : PRÉSENTATION -->
+    <section class="left-section">
+
       <div class="brand">
-        <h1>DevPath</h1>
-        <p>Plateforme intelligente d’apprentissage pour développeurs</p>
-      </div>
-      <img src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4" alt="developer"/>
-    </div>
 
-    <div class="right-section">
-      <div class="form-container">
-
-        <h2>Connexion</h2>
-        <p class="subtitle">Connectez-vous à votre espace</p>
-
-        <!-- Message d'erreur -->
-        <div class="col-12" *ngIf="!isAuthenticated && authenticationErrorMessage">
-          <div class="text-danger mb-4">{{ authenticationErrorMessage }}</div>
+        <div class="brand-logo">
+          <i class="fas fa-chart-column"></i>
         </div>
 
-        <form [formGroup]="authenticationForm" (ngSubmit)="submitAuthenticationForm()">
+        <div class="brand-name">
+          <h1>Dev<span>Path</span></h1>
+          <p>Location de panneaux publicitaires</p>
+        </div>
 
-          <div class="input-group">
-            <label>Nom d'utilisateur</label>
-            <input type="text" formControlName="username" placeholder="exemple@email.com" autocomplete="username"/>
-            <small class="text-danger" *ngIf="authenticationForm.get('username')?.touched && authenticationForm.get('username')?.invalid">Le nom d'utilisateur est obligatoire.</small>
+      </div>
+
+      <div class="brand-divider"></div>
+
+      <div class="presentation">
+
+        <h2>
+          Boostez votre
+          <br>
+          visibilité !
+        </h2>
+
+        <p class="presentation-description">
+          Trouvez et réservez facilement
+          les meilleurs panneaux publicitaires.
+        </p>
+
+        <ul class="advantages">
+          <li>
+            <i class="fas fa-check"></i>
+            <span>Large réseau de panneaux</span>
+          </li>
+
+          <li>
+            <i class="fas fa-check"></i>
+            <span>Réservation rapide</span>
+          </li>
+
+          <li>
+            <i class="fas fa-check"></i>
+            <span>Gestion simplifiée</span>
+          </li>
+        </ul>
+
+      </div>
+
+      <!-- Image publicitaire -->
+      <div class="advertising-image">
+        <img
+          src="assets/images/panneau-publicitaire.jpg"
+          alt="Panneau publicitaire en milieu urbain"
+        />
+      </div>
+
+      <div class="yellow-decoration"></div>
+
+    </section>
+
+
+    <!-- SECTION DROITE : FORMULAIRE -->
+    <section class="right-section">
+
+      <div class="form-container">
+
+        <!-- En-tête -->
+        <div class="form-header">
+
+          <div class="user-icon">
+            <i class="fas fa-user"></i>
           </div>
 
-          <div class="input-group">
-            <label>Mot de passe</label>
-            <input id="password" type="password" formControlName="password" placeholder="********" autocomplete="current-password"/>
-            <small class="text-danger" *ngIf="authenticationForm.get('password')?.touched && authenticationForm.get('password')?.invalid">Le mot de passe est obligatoire.</small>
+          <div>
+            <h2>Connexion</h2>
+            <p>Accédez à votre espace</p>
           </div>
 
-          <div class="options">
-            <label><input type="checkbox"/>Se souvenir de moi</label>
-            <a href="#">Mot de passe oublié ?</a>
+        </div>
+
+
+        <!-- Message d'erreur -->
+        <div
+          class="authentication-error"
+          *ngIf="!isAuthenticated && authenticationErrorMessage"
+          role="alert"
+        >
+          <i class="fas fa-exclamation-circle"></i>
+
+          <span>{{ authenticationErrorMessage }}</span>
+        </div>
+
+
+        <!-- Formulaire -->
+        <form
+          [formGroup]="authenticationForm"
+          (ngSubmit)="submitAuthenticationForm()"
+          autocomplete="on"
+        >
+
+          <!-- Nom d'utilisateur -->
+          <div class="input-group-custom">
+
+            <div class="input-wrapper">
+
+              <i class="fas fa-envelope input-icon"></i>
+
+              <input
+                type="text"
+                id="username"
+                formControlName="username"
+                placeholder="Nom d'utilisateur ou email"
+                autocomplete="username"
+                [class.invalid]="
+                  authenticationForm.get('username')?.touched &&
+                  authenticationForm.get('username')?.invalid
+                "
+              />
+
+            </div>
+
+            <small
+              class="field-error"
+              *ngIf="
+                authenticationForm.get('username')?.touched &&
+                authenticationForm.get('username')?.hasError('required')
+              "
+            >
+              Le nom d'utilisateur est obligatoire.
+            </small>
+
           </div>
 
-          <div class="col-12 d-flex justify-content-between">
-            <button type="submit" class="btn btn-primary" [disabled]="authenticationForm.invalid">Se connecter</button>
-            <button type="button" (click)="home()" class="mx-2">Retour</button>
+
+          <!-- Mot de passe -->
+          <div class="input-group-custom">
+
+            <div class="input-wrapper">
+
+              <i class="fas fa-lock input-icon"></i>
+
+              <input
+                id="password"
+                [type]="showPassword ? 'text' : 'password'"
+                formControlName="password"
+                placeholder="Mot de passe"
+                autocomplete="current-password"
+                [class.invalid]="
+                  authenticationForm.get('password')?.touched &&
+                  authenticationForm.get('password')?.invalid
+                "
+              />
+
+              <button
+                type="button"
+                class="password-toggle"
+                (click)="togglePasswordVisibility()"
+                [attr.aria-label]="showPassword
+                  ? 'Masquer le mot de passe'
+                  : 'Afficher le mot de passe'"
+              >
+                <i
+                  [class]="showPassword
+                    ? 'fas fa-eye'
+                    : 'fas fa-eye-slash'"
+                ></i>
+              </button>
+
+            </div>
+
+            <small
+              class="field-error"
+              *ngIf="
+                authenticationForm.get('password')?.touched &&
+                authenticationForm.get('password')?.hasError('required')
+              "
+            >
+              Le mot de passe est obligatoire.
+            </small>
+
+          </div>
+
+
+          <!-- Options -->
+          <div class="form-options">
+
+            <label class="remember-me">
+              <input
+                type="checkbox"
+                [(ngModel)]="rememberMe"
+                [ngModelOptions]="{standalone: true}"
+              />
+
+              <span>Se souvenir de moi</span>
+            </label>
+
+            <a routerLink="/mot-de-passe-oublie">
+              Mot de passe oublié ?
+            </a>
+
+          </div>
+
+
+          <!-- Boutons -->
+          <div class="form-actions">
+
+            <button
+              type="submit"
+              class="btn-login"
+              [disabled]="authenticationForm.invalid || isLoading"
+            >
+
+              <i
+                [class]="isLoading
+                  ? 'fas fa-spinner fa-spin'
+                  : 'fas fa-sign-in-alt'"
+              ></i>
+
+              <span>
+                {{ isLoading ? 'Connexion en cours...' : 'Se connecter' }}
+              </span>
+
+            </button>
+
+
+            <button
+              type="button"
+              class="btn-back"
+              (click)="home()"
+            >
+
+              <i class="fas fa-arrow-left"></i>
+              <span>Retour à l'accueil</span>
+
+            </button>
+
           </div>
 
         </form>
 
-        <div class="register-link">Vous n'avez pas de compte ? <a href="/app/inscription">Créer un compte</a></div>
+
+        <!-- Inscription -->
+        <div class="register-separator">
+          <span></span>
+          <p>ou</p>
+          <span></span>
+        </div>
+
+        <div class="register-link">
+
+          <span>Vous n'avez pas de compte ?</span>
+
+          <a routerLink="/app/inscription">
+            Créer un compte
+            <i class="fas fa-chevron-right"></i>
+          </a>
+
+        </div>
+
       </div>
-    </div>
+
+    </section>
+
+
+    <!-- PIED DE PAGE -->
+    <footer class="login-footer">
+
+      <div class="footer-item">
+        <i class="fas fa-shield-alt"></i>
+        <span>Connexion sécurisée</span>
+      </div>
+
+      <div class="footer-divider"></div>
+
+      <div class="footer-item">
+        <i class="fas fa-headset"></i>
+        <span>Assistance 24/7</span>
+      </div>
+
+      <div class="footer-divider"></div>
+
+      <div class="footer-item">
+        <i class="fas fa-handshake"></i>
+        <span>Votre partenaire de confiance</span>
+      </div>
+
+    </footer>
 
   </div>
+
 </div>

@@ -83,27 +83,34 @@
             </small>
           </div>
 
-          <!-- VILLE -->
+          <!-- SOUS-PREFECTURE -->
           <div class="col-12 col-md-6">
-            <label for="ville" class="form-label">
-              Ville <span class="text-danger">*</span>
+            <label for="idSp" class="form-label">
+              Sous-préfecture <span class="text-danger">*</span>
             </label>
 
             <div class="input-group">
               <span class="input-group-text">
-                <i class="fa fa-city"></i>
+                <i class="fa fa-globe"></i>
               </span>
-              <input id="ville"
-                     type="text"
-                     class="form-control"
-                     placeholder="Ex. : Montréal"
-                     formControlName="ville"
-                     [class.is-invalid]="submitted && isInvalid('ville')">
+
+              <select id="idSp"
+                      class="form-select"
+                      formControlName="idSp"
+                      [class.is-invalid]="submitted && isInvalid('idSp')">
+
+                <option value="">Sélectionner une sous-préfecture</option>
+
+                <option *ngFor="let sp of sousPrefectures" [ngValue]="sp.id">
+                  {{ sp.nomSp }}
+                </option>
+
+              </select>
             </div>
 
             <small class="text-danger"
-                   *ngIf="submitted && hasError('ville', 'required')">
-              La ville du panneau est obligatoire.
+                   *ngIf="submitted && hasError('idSp', 'required')">
+              La sous-préfecture est obligatoire.
             </small>
           </div>
 

@@ -6,11 +6,13 @@ import {ToastrService} from "ngx-toastr";
 import {DataService} from "../../service/data/data.service";
 import {PanneauService} from "../../service/panneau/panneau.service";
 import {ProprietaireService} from "../../service/proprietaire/proprietaire.service";
-import {finalize, Subject, takeUntil} from "rxjs";
+import {finalize} from "rxjs";
 import {PanneauDto} from "../../entity/PanneauDto";
 import {NavigationService} from "../../service/navigation/navigation.service";
 import {UserRoleService} from "../../service/user-role/user-role.service";
 import {BaseComponent} from "../base/base.component";
+import {SousPrefecture} from "../../entity/SousPrefecture";
+import {SousPrefectureService} from "../../service/sous-prefecture/sous-prefecture.service";
 
 @Component({
   selector: 'app-panneau',
@@ -22,6 +24,7 @@ export class PanneauComponent extends BaseComponent implements OnInit {
   panneau: Panneau
   panneaux: Panneau[]
   proprietaires: Proprietaire[]
+  sousPrefectures: SousPrefecture[]
   submitted = false
   panneauForm: FormGroup
   idPanneau: any
@@ -33,6 +36,7 @@ export class PanneauComponent extends BaseComponent implements OnInit {
     private formBuilder: FormBuilder,
     private panneauService: PanneauService,
     private proprietaireService: ProprietaireService,
+    private sousPrefectureService: SousPrefectureService,
     public userRoleService: UserRoleService,
     dataService: DataService,
     private navigationService: NavigationService,
@@ -56,6 +60,15 @@ export class PanneauComponent extends BaseComponent implements OnInit {
     })
   }
 
+  getSousPrefecture(){
+    this.sousPrefectureService.getAll().subscribe({
+      next:sousPrefecturesFromApi => {
+        this.sousPrefectures = sousPrefecturesFromApi
+      },
+      error:error => console.log(error)
+    })
+  }
+
   getProprietaires(){
     this.proprietaireService.getAll().subscribe({
       next:proprietairesFromApi => {
@@ -69,7 +82,7 @@ export class PanneauComponent extends BaseComponent implements OnInit {
     this.getProprietaires()
     this.panneauForm = this.formBuilder.group({
       adresse: ['', [Validators.required]],
-      ville: ['', [Validators.required]],
+      codSp: ['', [Validators.required]],
       idPays: ['', [Validators.required]],
       prixUnitaire: ['', [Validators.required]],
       idProprietaire: ['', [Validators.required]]
@@ -92,7 +105,7 @@ export class PanneauComponent extends BaseComponent implements OnInit {
     const panneauFormValues = this.panneauForm.value
     const isUpdate = this.localIsUpdateProcess
     const panneauObject = new PanneauDto(isUpdate ? this.idPanneau : null, panneauFormValues['adresse'],
-      panneauFormValues['ville'], panneauFormValues['idPanneau'], panneauFormValues['prixUnitaire'],
+      panneauFormValues['codSp'], panneauFormValues['idPanneau'], panneauFormValues['prixUnitaire'],
       panneauFormValues['idProprietaire'])
 
     const panneauServiceCall = isUpdate ? this.panneauService.update(this.idPanneau, panneauObject) :
@@ -119,7 +132,7 @@ export class PanneauComponent extends BaseComponent implements OnInit {
   update(idPanneau: any) {
     const selectedPanneau = this.panneaux.find(p => p.id === idPanneau)
     if (selectedPanneau) {
-      this.panneauForm.patchValue({ adresse: selectedPanneau.adresse, ville: selectedPanneau.ville,
+      this.panneauForm.patchValue({ adresse: selectedPanneau.adresse, codSp: selectedPanneau.sousPrefecture.codSp,
         idPays: selectedPanneau.pays.id, idProprietaire: selectedPanneau.proprietaire.id});
     }
     this.dataService.setIsUpdateProcess(true)
@@ -193,6 +206,7 @@ export class PanneauComponent extends BaseComponent implements OnInit {
 
   protected loadData(): void {
     this.getPanneaux();
+    this.getSousPrefecture();
   }
 
 }

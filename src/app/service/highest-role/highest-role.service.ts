@@ -5,7 +5,7 @@ import { Injectable } from '@angular/core';
 })
 export class HighestRoleService {
 
-  static readonly ROLE_PRIORITY = ['USER', 'EMPLOYE', 'ADMIN', 'SUPER-ADMIN']
+  static readonly ROLE_PRIORITY = ['USER', 'ADMIN', 'MANAGER']
 
   constructor() { }
 
