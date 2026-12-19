@@ -1,7 +1,7 @@
-/* login.component.css */
 
 /* =========================================
-   CONTENEUR PRINCIPAL
+   LOGIN COMPONENT - DEVPATH
+   Version optimisée : écran sans défilement
 ========================================= */
 
 :host {
@@ -13,10 +13,14 @@
   box-sizing: border-box;
 }
 
+/* =========================================
+   CONTENEUR PRINCIPAL
+========================================= */
+
 .login-container {
   width: 100%;
   min-height: 100vh;
-  padding: 35px 20px;
+  padding: 10px 20px;
 
   display: flex;
   justify-content: center;
@@ -30,26 +34,24 @@
   font-family: "Segoe UI", sans-serif;
 }
 
-
 /* =========================================
    CARTE PRINCIPALE
 ========================================= */
 
 .login-card {
   width: 100%;
-  max-width: 1320px;
-  min-height: 850px;
+  max-width: 1150px;
+  min-height: auto;
 
   display: flex;
   flex-wrap: wrap;
 
   background: #ffffff;
-  border-radius: 25px;
+  border-radius: 20px;
   overflow: hidden;
 
-  box-shadow: 0 20px 55px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 15px 40px rgba(15, 23, 42, 0.15);
 }
-
 
 /* =========================================
    SECTION GAUCHE
@@ -57,12 +59,12 @@
 
 .left-section {
   width: 46%;
-  min-height: 770px;
+  min-height: 620px;
 
   position: relative;
   overflow: hidden;
 
-  padding: 45px 65px 0;
+  padding: 30px 45px 0;
 
   display: flex;
   flex-direction: column;
@@ -77,39 +79,37 @@
   );
 }
 
-
 /* Logo */
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 15px;
   z-index: 2;
 }
 
 .brand-logo {
-  width: 125px;
-  height: 75px;
+  width: 95px;
+  height: 60px;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  border: 5px solid #ffffff;
+  border: 4px solid #ffffff;
   border-radius: 8px;
 
   transform: skewY(-5deg);
 
   i {
-    font-size: 45px;
+    font-size: 35px;
     color: #fbbf24;
   }
 }
 
 .brand-name {
-
   h1 {
-    font-size: 43px;
+    font-size: 35px;
     font-weight: 800;
     margin: 0;
 
@@ -119,40 +119,39 @@
   }
 
   p {
-    font-size: 15px;
+    font-size: 13px;
     margin: 2px 0 0;
     font-weight: 500;
   }
 }
 
 .brand-divider {
-  width: 70px;
-  height: 6px;
+  width: 60px;
+  height: 5px;
   background: #fbbf24;
-  margin-top: 32px;
+  margin-top: 22px;
   border-radius: 5px;
 }
-
 
 /* Présentation */
 
 .presentation {
-  margin-top: 25px;
+  margin-top: 20px;
   z-index: 2;
 
   h2 {
-    font-size: clamp(34px, 3.3vw, 46px);
+    font-size: clamp(30px, 3vw, 38px);
     font-weight: 800;
     line-height: 1.15;
-    margin-bottom: 15px;
+    margin-bottom: 10px;
   }
 }
 
 .presentation-description {
-  max-width: 400px;
-  font-size: 19px;
+  max-width: 380px;
+  font-size: 16px;
   line-height: 1.5;
-  margin-bottom: 25px;
+  margin-bottom: 18px;
 }
 
 .advantages {
@@ -163,14 +162,14 @@
   li {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
 
-    margin-bottom: 12px;
-    font-size: 17px;
+    margin-bottom: 9px;
+    font-size: 15px;
 
     i {
-      width: 29px;
-      height: 29px;
+      width: 26px;
+      height: 26px;
 
       display: flex;
       align-items: center;
@@ -179,11 +178,10 @@
       color: #ffffff;
       background: #fbbf24;
       border-radius: 50%;
-      font-size: 13px;
+      font-size: 12px;
     }
   }
 }
-
 
 /* Photographie */
 
@@ -194,7 +192,7 @@
   right: 0;
   bottom: 0;
 
-  height: 36%;
+  height: 30%;
   z-index: 1;
 
   img {
@@ -222,12 +220,11 @@
   bottom: 0;
   left: -10%;
   width: 120%;
-  height: 12px;
+  height: 10px;
   background: #fbbf24;
   transform: rotate(-6deg);
   z-index: 2;
 }
-
 
 /* =========================================
    SECTION DROITE
@@ -235,9 +232,9 @@
 
 .right-section {
   width: 54%;
-  min-height: 770px;
+  min-height: 620px;
 
-  padding: 55px 65px;
+  padding: 30px 45px;
 
   display: flex;
   justify-content: center;
@@ -248,21 +245,20 @@
 
 .form-container {
   width: 100%;
-  max-width: 620px;
+  max-width: 520px;
 }
-
 
 /* En-tête */
 
 .form-header {
   display: flex;
   align-items: center;
-  gap: 25px;
-  margin-bottom: 35px;
+  gap: 18px;
+  margin-bottom: 22px;
 
   .user-icon {
-    width: 100px;
-    height: 100px;
+    width: 75px;
+    height: 75px;
 
     display: flex;
     align-items: center;
@@ -272,25 +268,24 @@
     background: #dbeafe;
 
     i {
-      font-size: 50px;
+      font-size: 38px;
       color: #0756c9;
     }
   }
 
   h2 {
     color: #0f172a;
-    font-size: 43px;
+    font-size: 35px;
     font-weight: 800;
     margin: 0;
   }
 
   p {
     color: #475569;
-    font-size: 21px;
+    font-size: 17px;
     margin: 2px 0 0;
   }
 }
-
 
 /* =========================================
    MESSAGE D'ERREUR
@@ -299,31 +294,30 @@
 .authentication-error {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 12px;
 
-  padding: 16px 20px;
-  margin-bottom: 25px;
+  padding: 12px 15px;
+  margin-bottom: 18px;
 
   color: #b91c1c;
   background: #fee2e2;
 
   border: 1px solid #fca5a5;
-  border-radius: 12px;
+  border-radius: 10px;
 
-  font-size: 15px;
+  font-size: 14px;
 
   i {
-    font-size: 23px;
+    font-size: 20px;
   }
 }
-
 
 /* =========================================
    CHAMPS DU FORMULAIRE
 ========================================= */
 
 .input-group-custom {
-  margin-bottom: 24px;
+  margin-bottom: 15px;
 }
 
 .input-wrapper {
@@ -335,26 +329,26 @@
 
   .input-icon {
     position: absolute;
-    left: 25px;
+    left: 20px;
 
     color: #475569;
-    font-size: 22px;
+    font-size: 19px;
     z-index: 1;
   }
 
   input {
     width: 100%;
-    height: 70px;
+    height: 58px;
 
-    padding: 0 60px 0 75px;
+    padding: 0 55px 0 65px;
 
     border: 1.5px solid #a5b4cf;
-    border-radius: 13px;
+    border-radius: 11px;
 
     outline: none;
 
     color: #0f172a;
-    font-size: 17px;
+    font-size: 15px;
 
     background: #ffffff;
 
@@ -377,7 +371,7 @@
 
 .password-toggle {
   position: absolute;
-  right: 18px;
+  right: 15px;
 
   width: 35px;
   height: 35px;
@@ -393,17 +387,16 @@
   cursor: pointer;
 
   i {
-    font-size: 19px;
+    font-size: 18px;
   }
 }
 
 .field-error {
   display: block;
   color: #dc2626;
-  font-size: 13px;
-  margin-top: 7px;
+  font-size: 12px;
+  margin-top: 5px;
 }
-
 
 /* =========================================
    OPTIONS
@@ -414,11 +407,11 @@
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
 
-  margin: 25px 0 30px;
+  margin: 15px 0 20px;
 
-  font-size: 15px;
+  font-size: 13px;
 
   a {
     color: #0756c9;
@@ -434,19 +427,18 @@
 .remember-me {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 
   color: #1e293b;
   cursor: pointer;
 
   input {
-    width: 19px;
-    height: 19px;
+    width: 17px;
+    height: 17px;
     accent-color: #0756c9;
     cursor: pointer;
   }
 }
-
 
 /* =========================================
    BOUTONS
@@ -455,21 +447,21 @@
 .form-actions {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 12px;
 }
 
 .btn-login,
 .btn-back {
   width: 100%;
-  height: 70px;
+  height: 55px;
 
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 15px;
+  gap: 12px;
 
-  border-radius: 13px;
-  font-size: 19px;
+  border-radius: 11px;
+  font-size: 16px;
   font-weight: 700;
 
   cursor: pointer;
@@ -501,7 +493,7 @@
   }
 
   i {
-    font-size: 22px;
+    font-size: 19px;
   }
 }
 
@@ -516,10 +508,9 @@
   }
 
   i {
-    font-size: 20px;
+    font-size: 18px;
   }
 }
-
 
 /* =========================================
    INSCRIPTION
@@ -528,9 +519,9 @@
 .register-separator {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 12px;
 
-  margin: 25px 0 20px;
+  margin: 15px 0 12px;
 
   span {
     height: 1px;
@@ -541,25 +532,25 @@
   p {
     margin: 0;
     color: #334155;
-    font-size: 18px;
+    font-size: 15px;
   }
 }
 
 .register-link {
-  min-height: 65px;
-  padding: 15px;
+  min-height: 50px;
+  padding: 10px;
 
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
 
   background: #eef2ff;
-  border-radius: 13px;
+  border-radius: 11px;
 
   color: #1e293b;
-  font-size: 15px;
+  font-size: 13px;
 
   a {
     color: #0645c8;
@@ -567,7 +558,7 @@
     text-decoration: none;
 
     i {
-      margin-left: 8px;
+      margin-left: 6px;
     }
 
     &:hover {
@@ -576,22 +567,21 @@
   }
 }
 
-
 /* =========================================
    PIED DE PAGE
 ========================================= */
 
 .login-footer {
   width: 100%;
-  min-height: 80px;
+  min-height: 60px;
 
-  padding: 15px 25px;
+  padding: 10px 20px;
 
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 30px;
+  gap: 20px;
 
   background: #eff6ff;
   border-top: 1px solid #dbeafe;
@@ -600,73 +590,178 @@
 .footer-item {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 10px;
 
   color: #1e293b;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
 
   i {
     color: #0756c9;
-    font-size: 23px;
+    font-size: 18px;
   }
 }
 
 .footer-divider {
-  height: 30px;
+  height: 25px;
   width: 1px;
   background: #94a3b8;
 }
 
-
 /* =========================================
-   RESPONSIVE : TABLETTES
+   PETITS ÉCRANS DESKTOP
 ========================================= */
 
-@media screen and (max-width: 1100px) {
+@media screen and (max-height: 800px) and (min-width: 769px) {
 
-  .login-card {
-    max-width: 850px;
+  .login-container {
+    padding: 8px 15px;
+  }
+
+  .left-section,
+  .right-section {
+    min-height: 590px;
   }
 
   .left-section {
-    width: 43%;
-    padding: 35px 30px 0;
+    padding: 22px 35px 0;
   }
 
   .right-section {
-    width: 57%;
-    padding: 40px 35px;
+    padding: 20px 35px;
+  }
+
+  .brand-logo {
+    width: 85px;
+    height: 55px;
   }
 
   .brand-name h1 {
     font-size: 32px;
   }
 
+  .brand-divider {
+    margin-top: 17px;
+  }
+
+  .presentation {
+    margin-top: 15px;
+
+    h2 {
+      font-size: 33px;
+    }
+  }
+
+  .presentation-description {
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+
+  .advantages li {
+    margin-bottom: 7px;
+    font-size: 14px;
+  }
+
+  .advertising-image {
+    height: 28%;
+  }
+
+  .form-header {
+    margin-bottom: 16px;
+
+    .user-icon {
+      width: 65px;
+      height: 65px;
+
+      i {
+        font-size: 32px;
+      }
+    }
+
+    h2 {
+      font-size: 31px;
+    }
+
+    p {
+      font-size: 15px;
+    }
+  }
+
+  .input-group-custom {
+    margin-bottom: 11px;
+  }
+
+  .input-wrapper input {
+    height: 52px;
+  }
+
+  .form-options {
+    margin: 11px 0 14px;
+  }
+
+  .btn-login,
+  .btn-back {
+    height: 48px;
+  }
+
+  .form-actions {
+    gap: 9px;
+  }
+
+  .register-separator {
+    margin: 10px 0;
+  }
+
+  .register-link {
+    min-height: 43px;
+  }
+
+  .login-footer {
+    min-height: 50px;
+  }
+}
+
+/* =========================================
+   RESPONSIVE : TABLETTES
+========================================= */
+
+@media screen and (max-width: 1100px) and (min-width: 769px) {
+
+  .login-card {
+    max-width: 900px;
+  }
+
+  .left-section {
+    width: 43%;
+    padding: 30px 25px 0;
+  }
+
+  .right-section {
+    width: 57%;
+    padding: 30px 25px;
+  }
+
+  .brand-name h1 {
+    font-size: 30px;
+  }
+
   .brand-logo {
-    width: 75px;
-    height: 60px;
+    width: 70px;
+    height: 55px;
 
     i {
-      font-size: 30px;
+      font-size: 28px;
     }
   }
 
   .form-header h2 {
-    font-size: 35px;
+    font-size: 30px;
   }
 
-  .form-header .user-icon {
-    width: 75px;
-    height: 75px;
-
-    i {
-      font-size: 38px;
-    }
+  .presentation h2 {
+    font-size: 32px;
   }
-
 }
-
 
 /* =========================================
    RESPONSIVE : MOBILES
@@ -683,37 +778,36 @@
     max-width: 500px;
     min-height: auto;
     border-radius: 18px;
+    flex-direction: column;
+    flex-wrap: nowrap;
   }
 
   .left-section {
     width: 100%;
     min-height: 280px;
-    padding: 30px;
-
+    padding: 25px 30px;
   }
 
   .brand-divider {
-    margin-top: 20px;
+    margin-top: 18px;
   }
 
   .presentation {
     margin-top: 15px;
 
     h2 {
-      font-size: 32px;
+      font-size: 30px;
     }
   }
 
   .presentation-description {
-    font-size: 16px;
-    margin-bottom: 15px;
+    font-size: 15px;
+    margin-bottom: 12px;
   }
 
-  .advantages {
-    li {
-      font-size: 14px;
-      margin-bottom: 8px;
-    }
+  .advantages li {
+    font-size: 13px;
+    margin-bottom: 7px;
   }
 
   .advertising-image {
@@ -727,45 +821,45 @@
   .right-section {
     width: 100%;
     min-height: auto;
-    padding: 35px 25px;
+    padding: 30px 25px;
   }
 
   .form-header {
     gap: 15px;
-    margin-bottom: 30px;
+    margin-bottom: 25px;
 
     .user-icon {
-      width: 65px;
-      height: 65px;
+      width: 60px;
+      height: 60px;
 
       i {
-        font-size: 30px;
+        font-size: 28px;
       }
     }
 
     h2 {
-      font-size: 30px;
+      font-size: 28px;
     }
 
     p {
-      font-size: 16px;
+      font-size: 15px;
     }
   }
 
   .input-wrapper input {
-    height: 60px;
-    font-size: 15px;
+    height: 55px;
+    font-size: 14px;
   }
 
   .btn-login,
   .btn-back {
-    height: 60px;
-    font-size: 16px;
+    height: 55px;
+    font-size: 15px;
   }
 
   .login-footer {
-    gap: 15px;
-    padding: 20px 10px;
+    gap: 12px;
+    padding: 18px 10px;
   }
 
   .footer-divider {
@@ -773,37 +867,35 @@
   }
 
   .footer-item {
-    font-size: 12px;
+    font-size: 11px;
   }
-
 }
 
-
 /* =========================================
-   PETITS ÉCRANS
+   PETITS MOBILES
 ========================================= */
 
 @media screen and (max-width: 400px) {
 
   .left-section {
-    padding: 25px 20px;
+    padding: 22px 20px;
   }
 
   .brand-name h1 {
-    font-size: 29px;
+    font-size: 27px;
   }
 
   .brand-logo {
-    width: 65px;
-    height: 50px;
+    width: 60px;
+    height: 48px;
 
     i {
-      font-size: 25px;
+      font-size: 24px;
     }
   }
 
   .right-section {
-    padding: 30px 18px;
+    padding: 25px 18px;
   }
 
   .form-options {
@@ -816,5 +908,60 @@
     text-align: center;
   }
 
+  .form-header h2 {
+    font-size: 25px;
+  }
 }
 
+/* =========================================
+   TRÈS PETITE HAUTEUR D'ÉCRAN
+========================================= */
+
+@media screen and (max-height: 650px) and (min-width: 769px) {
+
+  .login-container {
+    align-items: flex-start;
+  }
+
+  .left-section,
+  .right-section {
+    min-height: 560px;
+  }
+
+  .presentation {
+    margin-top: 10px;
+  }
+
+  .advertising-image {
+    height: 25%;
+  }
+
+  .form-header {
+    margin-bottom: 12px;
+  }
+
+  .input-group-custom {
+    margin-bottom: 8px;
+  }
+
+  .input-wrapper input {
+    height: 46px;
+  }
+
+  .form-options {
+    margin: 8px 0 10px;
+  }
+
+  .btn-login,
+  .btn-back {
+    height: 43px;
+  }
+
+  .register-separator {
+    margin: 8px 0;
+  }
+
+  .register-link {
+    min-height: 38px;
+  }
+}
